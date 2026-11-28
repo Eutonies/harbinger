@@ -18,6 +18,11 @@ public partial class FrameComponent
     private int Width => Strip.Frame.Width;
     private int Height => Strip.Frame.Height;
 
+    private int MinX => Strip.Min(_ => _.Coordinate.X) - 200;
+    private int MinY => Strip.Min(_ => _.Coordinate.Y) - 200;
+    private int MaxX => Strip.Max(_ => _.Coordinate.X) + 2000 ;
+    private int MaxY => Strip.Max(_ => _.Coordinate.Y) + 2000;
+
     private IReadOnlyCollection<HarStripLink> Points => Strip;
 
     private string DrawStrip()

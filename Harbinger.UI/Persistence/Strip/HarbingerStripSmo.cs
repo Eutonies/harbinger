@@ -48,31 +48,36 @@ public static class HarbingerStripSmoExtensions
                 .Select(_ => _.ToSMO())
                 .ToArray()
         ));
-    public static Option<string> SavedFrameFile => Option.Some(PersistenceConstants.FrameFile)
+    public static Option<string> SavedStripFile => Option.Some(PersistenceConstants.StripFile)
             .Where(File.Exists)
             .Map(File.ReadAllText);
 
-    private static Option<int>? _savedFrameHash;
-    public static Option<int> SavedFrameHash => _savedFrameHash ??= SavedFrameFile
+    private static Option<int>? _savedStripHash;
+    public static Option<int> SavedStripHash => _savedStripHash ??= SavedStripFile
         .MapVal(_ => _.ToStringId().GetHashCode());
 
-    public static void SaveFrame(HarStrip strip)
+    public static void SaveStrip(this HarStrip strip)
     {
         var jsonOpt = strip.ToSMO()
             .ToOpt()
-            .Map(smo => JsonSerializer.Serialize(smo));
+            .Map(smo => JsonSerializer.Serialize(smo, _jsonOpts));
         foreach(var json in jsonOpt)
         {
-            var newHashCode = json.HashCode();
-            foreach (var oldJsHash in SavedFrameHash)
+            var newHashCode = json.HarbingerHashCode();
+            foreach (var oldJsHash in SavedStripHash)
                 if (oldJsHash == newHashCode)
                     return;
-            File.WriteAllText(PersistenceConstants.FrameFile, json);
-            _savedFrameHash = null;
+            File.WriteAllText(PersistenceConstants.StripFile, json);
+            _savedStripHash = null;
         }
     }
-
-    private static int HashCode(this string str) => str.ToStringId().GetHashCode();
+    public static string ToJson(this HarStrip strp) => strp
+        .ToSMO()
+        .ToJson();
+    public static string ToJson(this HarbingerStripSmo smo) => JsonSerializer.Serialize(smo, _jsonOpts);
+    public static int HarbingerHashCode(this HarStrip str) => str.ToJson().HarbingerHashCode();
+    public static int HarbingerHashCode(this HarbingerStripSmo smo) => smo.ToJson().HarbingerHashCode();
+    public static int HarbingerHashCode(this string str) => str.ToStringId().GetHashCode();
 }
 
 

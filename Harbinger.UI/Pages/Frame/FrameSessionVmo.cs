@@ -1,5 +1,7 @@
 ﻿using Harbinger.Domain.Model;
 using Harbinger.Domain.Util;
+using Harbinger.UI.Persistence.Strip;
+
 using Defs = Harbinger.UI.Pages.Frame.FrameDefaults.Generation;
 
 namespace Harbinger.UI.Pages.Frame;
@@ -12,6 +14,7 @@ public partial record FrameSessionVmo(
     private Task UpdateUIAsync() => UIUpdateTask();
 
     private Option<GenerationInfo> _generationInfo = Option.None<GenerationInfo>();
+    public Option<HarStrip> Strip => _generationInfo.Map(_ => _.InputStrip);
 
     public Option<int> ColumnLEDCountSuggestionFor(int colIndx) => _generationInfo
         .Where(inf => inf.Input.NumberOfColumns == _numberOfColumns && _numberOfLEDs == inf.Input.NumberOfLeds)
@@ -173,6 +176,9 @@ public partial record FrameSessionVmo(
 
         private FrameStripVmo? _strip;
         public FrameStripVmo Strip => _strip ??= Frame * InputStrip;
+
+        private int? _frameStripHash;
+        public int FrameStripHash => _frameStripHash ??= InputStrip.HarbingerHashCode();
     }
 
 

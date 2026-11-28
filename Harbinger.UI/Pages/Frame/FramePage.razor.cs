@@ -1,4 +1,5 @@
 ﻿using Harbinger.Domain.Util;
+using Harbinger.UI.Persistence.Strip;
 
 namespace Harbinger.UI.Pages.Frame;
 
@@ -40,18 +41,26 @@ public partial class FramePage
         (_, true) => "disabled",
         _ => "pushable"
     };
-    private string SaveButtonClassAttr => ("disabled".Cipe(_ => Session.IsDisabled) ?? "available")
-        .Pipe(abl => "frame-save-button"
-            .Pipe(cls => $"{cls} {cls}-{abl}")
-        );
-        
+    private string SaveButtonClassAttr => (Session.IsDisabled, Session.StripHasChanged) switch
+    {
+        (true, _) => "disabled",
+        (_, Some<bool> opt) when opt.Value == true => "available",
+        _ => "unavailable"
+    };
 
 
-
-    private string? UpdateButtonDisabledAttr => Session.DisabledAttr;
+    private string? ButtonDisabledAttr => Session.DisabledAttr;
 
     private void OnUpdateButtonClicked() => _ = Session.UpdateFrame();
 
-    private void OnSaveButtonClicked() => _ = Session.UpdateFrame();
+    private void OnSaveButtonClicked() 
+    {
+        foreach(var pred in Session.StripHasChanged.Where(_ => _ == true))
+            foreach(var strip in Session.Strip)
+            {
+                strip.SaveStrip();
+            }
+
+    }
 
 }
