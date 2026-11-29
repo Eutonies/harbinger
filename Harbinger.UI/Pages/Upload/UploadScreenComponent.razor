@@ -1,16 +1,21 @@
 ﻿<div class="upload-screen-component">
     <div class="upload-screen-drawing">
-        <?xml version="1.0" encoding="UTF-8" standalone="no" ?>
-        <svg xmlns="http://www.w3.org/2000/svg"
-             xmlns:svg="http://www.w3.org/2000/svg"
-             version="1.1"
-             viewBox="@ViewportMinX @ViewportMinY @ViewportMaxX @ViewportMaxY"
-             preserveAspectRatio="xMidYMid meet"
-             id="upload-screen-drawing-svg">
-            <path id="upload-screen-drawing-path"
-                  d="@DrawStrip()">
-                <title>Frame</title>
-            </path>
-        </svg>
+        @foreach(var frame in Frame)
+        {
+            <?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 xmlns:svg="http://www.w3.org/2000/svg"
+                 version="1.1"
+                 viewBox="@(frame.MinX) @(frame.MinY) @(frame.MaxX) @(frame.MaxY)"
+                 preserveAspectRatio="xMidYMid meet"
+                 id="upload-screen-drawing-svg">
+                <path id="upload-screen-drawing-path"
+                      d="@DrawStrip()">
+                    <title>Frame</title>
+                </path>
+                @DrawDots()
+            </svg>
+            
+        }
     </div>
 </div>

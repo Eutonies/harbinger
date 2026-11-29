@@ -10,4 +10,5 @@ public interface IExtremed
     public int MinY { get; }
     public int MaxX { get; }
     public int MaxY { get; }
+
 }

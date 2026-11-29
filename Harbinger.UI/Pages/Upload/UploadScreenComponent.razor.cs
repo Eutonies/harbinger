@@ -16,29 +16,40 @@ public partial class UploadScreenComponent
     private static readonly string MarginSpaces = NoOfMarginSpaces.ToSpaces();
 
     [CascadingParameter]
-    public UploadScreenComponent Session { get; set; }
+    public UploadSessionVmo Session { get; set; }
 
-    private readonly HarStrip Strip = HarbingerStripSmoExtensions.PlayStrip.ScaleToWidth(Width);
+    private Option<HarStripCol> Strip => Session.ColoredStrip;
+
+    private Option<HarFram> Frame => Strip
+        .Map(_ => _.Frame().Deform(addToMaxY: 100));
 
 
-    private HarFram? _frame;
-    private HarFram Frame => _frame ??= Strip.Frame;
+    private string DrawDots()
+    {
+        var stripOpt = Strip;
+        if (stripOpt.IsNone)
+            return "";
+        var strip = stripOpt.Get;
+        var sb = new StringBuilder();
+        
+        foreach(var lnk in strip)
+        {
+            var circleCommand = lnk.ToCircle(lnk.LED.Color, radius: 3);
+            sb.AppendLine($"{MarginSpaces}{circleCommand}");
+        }
+        return sb.ToString();
+    }
 
-    private int? _viewportMinX;
-    private int ViewportMinX => _viewportMinX ??= Frame.MinX;
-    private int? _viewportMinY;
-    private int ViewportMinY => _viewportMinY ??= Frame.MinY;
-
-    private int? _viewportMaxX;
-    private int ViewportMaxX => _viewportMaxX ??= Frame.MaxX;
-    private int? _viewportMaxY;
-    private int ViewportMaxY => _viewportMaxY ??= (Frame.MaxY + 100);
 
 
     private string DrawStrip()
     {
         var sb = new StringBuilder();
-        foreach (var (lnk, indx) in Strip.ZipWithIndex())
+        var stripOpt = Strip;
+        if (stripOpt.IsNone)
+            return "";
+        var strip = stripOpt.Get;
+        foreach (var (lnk, indx) in strip.OrderBy(_ => _.Index).ZipWithIndex())
         {
             if (indx == 0)
                 sb.Append(lnk.ToMoveCommand());

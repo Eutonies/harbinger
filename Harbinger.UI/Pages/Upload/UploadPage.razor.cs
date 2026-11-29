@@ -1,4 +1,5 @@
-﻿using Harbinger.Domain.Util;
+﻿using Harbinger.Domain;
+using Harbinger.Domain.Util;
 using Harbinger.UI.Persistence.Strip;
 
 namespace Harbinger.UI.Pages.Upload;
@@ -9,7 +10,13 @@ public partial class UploadPage
     private UploadSessionVmo? _session;
     private UploadSessionVmo Session => _session ??= new UploadSessionVmo(UiUpdateTask: () => InvokeAsync(StateHasChanged));
 
-    private Option<byte[]> ImageData = Option.Some(File.ReadAllBytes("c:/temp2/Victor-Borge.jpg")); 
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var imageData = File.ReadAllBytes("c:/temp2/Victor-Borge.jpg");
+        Session.UpdateImageData(imageData);
+        await Session.ReadFrameDataAndUpdate();
+    }
 
 
 }

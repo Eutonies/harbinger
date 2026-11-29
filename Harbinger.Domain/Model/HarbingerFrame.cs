@@ -68,6 +68,11 @@ public record HarbingerFrame(int MinX, int MinY, int MaxX, int MaxY) : IExtremed
         MaxY: fram.MaxY + vector.Y
       );
 
+    public HarFram Deform(int addToMinX = 0, int addToMinY = 0, int addToMaxX = 0, int addToMaxY = 0) =>
+        new HarFram(MinX: MinX + addToMinX, MinY: MinY + addToMinY, MaxX: MaxX + addToMaxX, MaxY: MaxY + addToMaxY);
+
+
+
 
     public static HarFram Framing(IEnumerable<HarLED> leds, int marginX = 0, int marginY = 0)
     {

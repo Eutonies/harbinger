@@ -7,6 +7,5 @@ var fromRgb = "rgb(15,30,130)".ParseColor();
 var fromHexa = "#0f1e820f".ParseColor();
 var fromHex = "#0f1e82".ParseColor();*/
 
-ImageReader.ReadImage();
 
 var tessum = "";

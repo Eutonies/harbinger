@@ -28,7 +28,14 @@ public static class HarbingerExtensions
         new HarStripLinkTurn(led, LEDIndex: index, TurnIndex: turnIndex);
 
     public static XYExt Extremes(this IEnumerable<XY> xys) => XYExt.From(xys);
-    public static XYExt Extremes(this IEnumerable<IPlaceable> xys) => XYExt.From(xys);
+    public static XYExt ExtremesFromContained(this IEnumerable<IPlaceable> xys) => XYExt.From(xys);
+
+    public static XYExt Extremes(this IExtremed extremed) => new XYExt(
+        MinX: extremed.MinX,
+        MinY: extremed.MinY,
+        MaxX: extremed.MaxX,
+        MaxY: extremed.MaxY);
+
     public static HarFram Frame(this XYExt extremed) => new HarFram(
         MinX: extremed.MinX,
         MinY: extremed.MinY,
@@ -36,6 +43,7 @@ public static class HarbingerExtensions
         MaxY: extremed.MaxY
         );
 
+    public static HarFram Frame(this IExtremed extremed) => extremed.Extremes().Frame();
 
 
 

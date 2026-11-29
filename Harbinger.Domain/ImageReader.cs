@@ -21,45 +21,38 @@ public static class ImageReader
         PixelChannel.Green
     }.ToHashSet();
 
-    public static Option<HarIm> ReadImage(out string? errorMessage)
+    public static Option<HarIm> ReadImage(byte[] bytes, out string? errorMessage)
     {
-        foreach(var fileName in _fileNames)
+        try
         {
-            try
+            using var image = new MagickImage(bytes);
+            var channels = image.Channels;
+            if(channels.Intersect(RequiredChannels).Count() < 3)
             {
-                using var image = new MagickImage(fileName);
-                var channels = image.Channels;
-                if(channels.Intersect(RequiredChannels).Count() < 3)
-                {
-                    errorMessage = "Sorry, we only be understanding the RGBs of images";
-                    return Option.None<HarIm>();
-                }
-                var hasAlpha = channels.Contains(PixelChannel.Alpha);
-                var (width, height) = (image.Width, image.Height);
-                var pixels = image.GetPixels();
-                var retPixels = new List<HarImPix>();
-                foreach(var pix in pixels)
-                {
-                    var color = pix.ToColor()!.ToHarbingerColor();
-                    var harPix = new HarImPix(Coordinate: pix.CoordinateOf(), color);
-                    retPixels.Add(harPix);
-                }
-                errorMessage = null;
-                var returnee = new HarIm(WidthInPixels: width, HeightInPixels: height, Pixels: retPixels);
-                return Option.Some(returnee);
-
-            }
-            catch(Exception ex)
-            {
-                Console.WriteLine(ex);
-                errorMessage = ex.Message;
+                errorMessage = "Sorry, we only be understanding the RGBs of images";
                 return Option.None<HarIm>();
             }
+            var hasAlpha = channels.Contains(PixelChannel.Alpha);
+            var (width, height) = (image.Width, image.Height);
+            var pixels = image.GetPixels();
+            var retPixels = new List<HarImPix>();
+            foreach(var pix in pixels)
+            {
+                var color = pix.ToColor()!.ToHarbingerColor();
+                var harPix = new HarImPix(Coordinate: pix.CoordinateOf(), color);
+                retPixels.Add(harPix);
+            }
+            errorMessage = null;
+            var returnee = new HarIm(WidthInPixels: width, HeightInPixels: height, Pixels: retPixels);
+            return Option.Some(returnee);
+
         }
-        errorMessage = null;
-        return Option.None<HarIm>();
-
-
+        catch(Exception ex)
+        {
+            Console.WriteLine(ex);
+            errorMessage = ex.Message;
+            return Option.None<HarIm>();
+        }
     }
     private static XY CoordinateOf(this IPixel<ushort> pix) => new XY(X: pix.X, Y: pix.Y);
 
