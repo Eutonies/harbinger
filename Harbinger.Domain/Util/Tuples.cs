@@ -56,8 +56,11 @@ public static class Tuples
         (First: map(tuppie.First), Second: map(tuppie.Second));
 
     public static (TOut First, TOut Second, TOut Third) Map<TIn, TOut>(this (TIn First, TIn Second, TIn Third) tuppie, Func<TIn, TOut> map) =>
-
         (First: map(tuppie.First), Second: map(tuppie.Second), Third: map(tuppie.Third));
+
+    public static (TOut First, TOut Second, TOut Third, TOut Fourth) Map<TIn, TOut>(this (TIn First, TIn Second, TIn Third, TIn Fourth) tuppie, Func<TIn, TOut> map) =>
+        (First: map(tuppie.First), Second: map(tuppie.Second), Third: map(tuppie.Third), Fourth: map(tuppie.Fourth));
+
 
     public static async Task<(TFst First, TSnd Second)> Await<TFst, TSnd>(this (Task<TFst> Fst, Task<TSnd> Snd) inp)
     {

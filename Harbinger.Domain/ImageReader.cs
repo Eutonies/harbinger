@@ -40,8 +40,8 @@ public static class ImageReader
                 var retPixels = new List<HarImPix>();
                 foreach(var pix in pixels)
                 {
-                    var color = pix.ColorOf(hasAlpha: hasAlpha);
-                    var harPix = new HarImPix(Coordinate: pix.CoordinateOf(), color.ToHarbinger());
+                    var color = pix.ToColor()!.ToHarbingerColor();
+                    var harPix = new HarImPix(Coordinate: pix.CoordinateOf(), color);
                     retPixels.Add(harPix);
                 }
                 errorMessage = null;
@@ -63,20 +63,7 @@ public static class ImageReader
     }
     private static XY CoordinateOf(this IPixel<ushort> pix) => new XY(X: pix.X, Y: pix.Y);
 
-    private static Option<Func<IMagickColor<ushort>, ushort>> AlphaOf = Option.Some((IMagickColor<ushort> col) => col.A);
 
-    private static ReadColor ColorOf(this IPixel<ushort> pix, bool hasAlpha)
-    {
-        var col = pix.ToColor()!;
-        var returnee = new ReadColor(Red: col.R, Green: col.G, Blue: col.B, Alpha: AlphaOf.Where(_ => hasAlpha).MapVal(_ => _(col)));
-        return returnee;
-    }
-
-    private record ReadColor(ushort Red, ushort Green, ushort Blue, Option<ushort> Alpha)
-    {
-        private HarColor? _harbingerColor;
-        public HarColor ToHarbinger() => _harbingerColor ??= new HarColor(Red: Red, Green: Green, Blue: Blue, Alpha: Alpha.OrElse(1));
-    }
 
 
 }

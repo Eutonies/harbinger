@@ -29,8 +29,16 @@ public static class HarbingerExtensions
 
     public static XYExt Extremes(this IEnumerable<XY> xys) => XYExt.From(xys);
     public static XYExt Extremes(this IEnumerable<IPlaceable> xys) => XYExt.From(xys);
+    public static HarFram Frame(this XYExt extremed) => new HarFram(
+        MinX: extremed.MinX,
+        MinY: extremed.MinY,
+        MaxX: extremed.MaxX,
+        MaxY: extremed.MaxY
+        );
 
-    
+
+
+
     public static HarStripColLnk ToLink(this HarLEDCol led, int index) => new HarStripColLnk(led, index);
 
 

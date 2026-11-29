@@ -111,10 +111,6 @@ public static class OptionExtensions
     }
 
 
-    internal static Option<TVal> GetOption<TKey, TVal>(this IReadOnlyDictionary<TKey, TVal> inp, TKey key) where TKey : notnull =>
-        inp.ContainsKey(key) ? Option.From(inp[key]) : Option.None<TVal>();
-
-
 
 
 }

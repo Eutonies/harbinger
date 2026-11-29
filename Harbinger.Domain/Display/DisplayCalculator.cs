@@ -3,15 +3,67 @@ using System.Collections.Generic;
 using System.Text;
 
 using Harbinger.Domain.Model;
+using Harbinger.Domain.Reach;
 using Harbinger.Domain.Util;
 
 namespace Harbinger.Domain.Display;
 
 public static class DisplayCalculator
 {
+
+    private static readonly HarColor Background = new HarColor(0, 0, 0, 0); // Fully transparent blackness
+
     public static HarStripCol CalculateColoredStrip(this HarStrip strip, HarIm image)
     {
-        throw new NotImplementedException();
+
+        var dimensions = Dimensions.From(strip, image);
+        var (scaledStrip, scaledImage) = MatchScale(strip, image, dimensions);
+        var adjustments = ShiftStripToCenter(strip, image, dimensions);
+        var (adjustedStrip, adjustedImage) = adjustments
+            .Pipe(adj => (adj.AdjustedStrip, adj.AdjustedImage));
+        var reaches = adjustedStrip.Links.CalculateReach(adjustedStrip.Frame);
+        var innerCirkels = reaches.Reaches
+            .Select(_ => (Link: _.Placeable, InnerCirkel: _.InnerCirkel
+                .Select(_ => _.Coordinate.AsLong).ToHashSet())
+            ).ToDictionarySafe(_ => _.Link.Coordinate.AsLong, _ => _ .InnerCirkel);
+        var outerCirkels = reaches.Reaches
+            .Select(_ => (Link: _.Placeable, OuterCirkel: _.OuterCirkel
+                .Select(_ => _.Coordinate.AsLong).ToHashSet())
+            ).ToDictionarySafe(_ => _.Link.Coordinate.AsLong, _ => _.OuterCirkel);
+
+        var calcPixels = reaches.Reaches
+            .SelectMany(reach => reach.Relations
+                .Select(rel => (
+                    Link: reach.Placeable,
+                    Relation: rel.Coordinate,
+                    RelationId: rel.Coordinate.AsLong,
+                    rel.Closeness,
+                    LinkId: reach.Placeable.Coordinate.AsLong))
+                .Select(pa => new CalculationPixel(
+                    Coordinate: pa.Relation,
+                    Link: pa.Link,
+                    Closeness: pa.Closeness,
+                    IsInnerCirkel: innerCirkels[pa.LinkId].Contains(pa.RelationId),
+                    IsOuterCirkel: outerCirkels[pa.LinkId].Contains(pa.RelationId)
+                    )
+                )
+            ).ToArray();
+        var pixelMap = calcPixels
+            .ToDictionarySafe(_ => _.Coordinate.AsLong);
+        foreach (var imPix in image)
+            pixelMap[imPix.Coordinate.AsLong].Color = Option.Some(imPix.Color);
+
+        var calcGroups = calcPixels
+            .GroupBy(_ => _.Link.Coordinate.AsLong)
+            .Select(grp => new CalculationPixelGroup(grp.First().Link, Pixels: grp.ToArray()))
+            .ToArray();
+        var coloredLinks = calcGroups
+            .Select(_ => _.ToColoredLink())
+            .OrderBy(_ => _.Index)
+            .ToArray();
+        var returnee = new HarStripCol(coloredLinks);
+        return returnee;
+
     }
 
     private static XYAdjusted ShiftStripToCenter(this HarStrip strip, HarIm image, Dimensions dims)
@@ -148,6 +200,45 @@ public static class DisplayCalculator
             true => height / othHeight,
             _ => width / othWidth
         };
+    }
+
+    private record CalculationPixel(XY Coordinate, HarStripLink Link, int Closeness, bool IsInnerCirkel, bool IsOuterCirkel)
+    {
+        public Option<HarColor> Color { get; set; } = Option.None<HarColor>();
+    }
+
+    private record CalculationPixelGroup(HarStripLink Link, IReadOnlyCollection<CalculationPixel> Pixels)
+    {
+
+        public HarStripColLnk ToColoredLink() => new HarbingerColoredStripLink(
+            LED: new HarLEDCol(Coordinate: Link.Coordinate, Color: Color.OrElse(Background)),
+            Index: Link.LEDIndex
+        );
+
+        private Option<HarColor>? _color;
+        public Option<HarColor> Color => _color ??= CalculateColor();
+
+        private Option<HarColor> CalculateColor()
+        {
+            var withColors = Pixels
+                .Where(_ => _.Color.HasValue)
+                .ToArray();
+            if (withColors.Empty())
+                return Option.None<HarColor>();
+            var maxCloseness = withColors.Max(_ => _.Closeness);
+            if (maxCloseness == 0)
+                return withColors.First().Color;
+            var withWeights = withColors
+                .Select(_ => (Color: _.Color.Get, Weight: ClosenessWeight(_.Closeness, maxCloseness)))
+                .ToArray();
+            var returnee = withWeights.AverageColorByWeight();
+            return Option.Some(returnee);
+        }
+
+        private static decimal ClosenessWeight(int closeness, int maxCloseness) => closeness == maxCloseness ? 
+            0.00291m : 
+            maxCloseness.ToDecimal()
+                .Pipe(maxClo => (maxClo - closeness.ToDecimal()) / maxClo);
     }
 
     private record ScaleMatched(HarStrip Strip, HarIm Image);

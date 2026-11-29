@@ -26,6 +26,32 @@ public record HarbingerColor(ushort Red, ushort Green, ushort Blue, ushort Alpha
 
 public static class HarbingerColorExtensions
 {
+
+    public static HarColor AverageColorByWeight(this IEnumerable<(HarColor Color, decimal Weight)> input)
+    {
+        if (input.Empty())
+            throw new ArgumentException("Cannot calulcate average on empty input");
+        var totalWeight = input.Sum(_ => _.Weight);
+        var summedColors = input
+            .Select(_ => (
+                Red: _.Color.Red * _.Weight,
+                Green: _.Color.Green * _.Weight,
+                Blue: _.Color.Blue * _.Weight,
+                Alpha: _.Color.Alpha * _.Weight))
+            .Pipe(coll => (
+                Red: coll.Sum(_ => _.Red),
+                Green: coll.Sum(_ => _.Green),
+                Blue: coll.Sum(_ => _.Blue),
+                Alpha: coll.Sum(_ => _.Alpha)
+                ));
+        var weighted = summedColors
+            .Map(_ => (ushort) (_ / totalWeight).ToUInt());
+        var returnee = new HarColor(Red: weighted.First, Green: weighted.Second, Blue: weighted.Third, Alpha: weighted.Fourth);
+        return returnee;    
+    }
+
+
+
     public static HarbingerColor ToHarbingerColor(this IMagickColor<ushort> col) => new HarbingerColor(
         Red: col.R.NormalizeMagickColorValue(), 
         Green: col.G.NormalizeMagickColorValue(), 

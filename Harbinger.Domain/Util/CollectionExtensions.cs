@@ -7,7 +7,7 @@ using System.Text;
 
 namespace Harbinger.Domain.Util;
 
-public static class CollectionExtensions
+public static partial class CollectionExtensions
 {
 
     public static bool Empty<T>(this IEnumerable<T> inp) => !inp.Any();
