@@ -7,8 +7,16 @@ using Harbinger.Domain.Util;
 
 namespace Harbinger.Domain.Model;
 
-public record HarbingerStrip(HarFram Frame, IReadOnlyCollection<HarbingerStripLink> Links) : IEnumerable<HarStripLink>
+public record HarbingerStrip(HarFram Frame, IReadOnlyCollection<HarbingerStripLink> Links) : IEnumerable<HarStripLink>, IExtremed
 {
+    public int MinX => Frame.MinX;
+
+    public int MinY => Frame.MinY;
+
+    public int MaxX => Frame.MaxX;
+
+    public int MaxY => Frame.MaxY;
+
     public static HarStripLinkTurn Turn(int index, XY xy, int turnIndex) => new HarStripLinkTurn(
         LED: new HarbingerLED(xy),
         LEDIndex: index,
@@ -39,6 +47,15 @@ public record HarbingerStrip(HarFram Frame, IReadOnlyCollection<HarbingerStripLi
         return returnee;
     }
 
+    public HarStrip ShiftBy(XY vector)
+    {
+        var newFrame = Frame + vector;
+        var newLinks = Links
+            .Select(_ => _ + vector)
+            .ToReadOnly();
+        var returnee = new HarStrip(newFrame, newLinks);
+        return returnee;
+    }
 
 
 
@@ -54,6 +71,11 @@ public closed record HarbingerStripLink(HarbingerLED LED, int LEDIndex) : IPlace
     public static HarStripLink operator +(HarStripLink lnk, XY deltaVector) => (lnk.Coordinate + deltaVector)
         .ToLED()
         .Pipe(led => lnk.With(led));
+
+    public static HarStripLink operator *(HarStripLink lnk, decimal adjFactor) => (lnk.Coordinate * adjFactor)
+        .ToLED()
+        .Pipe(lnk.With);
+
 
     public HarStripLink With(HarLED led) => this switch
     {

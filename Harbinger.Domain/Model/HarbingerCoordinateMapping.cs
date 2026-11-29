@@ -44,18 +44,3 @@ public record HarbingerCoordinateMapping(
 
 }
 
-
-public static class HarbingerCoordinateMappings
-{
-
-    public static XY Map(this XY xy, HarFram definedFor, HarFram mapTo)
-    {
-        var xRatio = (xy.X.ToDecimal() - definedFor.MinX.ToDecimal()) / definedFor.WidthDecimal;
-        var yRatio = (xy.Y.ToDecimal() - definedFor.MinY.ToDecimal()) / definedFor.HeightDecimal;
-        var mappedX = xRatio * mapTo.WidthDecimal + mapTo.MinX.ToDecimal();
-        var mappedY = yRatio * mapTo.HeightDecimal + mapTo.MinY.ToDecimal();
-        var returnee = new XY(mappedX.ToInt(), mappedY.ToInt());
-        return returnee;
-    }
-
-}

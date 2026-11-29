@@ -17,7 +17,6 @@ namespace Harbinger.Domain.Generation;
 public static class StripGenerator
 {
 
-    private const decimal TurnXMoveRatio = 0.3m;
     private const decimal MarginToFrameRatio = 0.005m;
 
     public static HarStrip Generate(

@@ -10,6 +10,7 @@ public static class NumberExtensions
     extension(decimal dec)
     {
         public int ToInt() => Convert.ToInt32(Math.Round(dec));
+        public uint ToUInt() => Convert.ToUInt32(Math.Round(dec));
         public double ToDouble() => Convert.ToDouble(dec);
 
         public decimal Sqrt() => dec.ToDouble().Sqrt().ToDecimal();
@@ -43,6 +44,17 @@ public static class NumberExtensions
         public int MultiplyAndConvert(decimal other) => (i.ToDecimal() * other).ToInt();
 
     }
+
+    extension(uint i)
+    {
+        public decimal ToDecimal() => i;
+
+        public uint DivideByWithDecimals(uint other) => (i.ToDecimal() / (other.ToDecimal())).ToUInt();
+
+        public uint MultiplyAndConvert(decimal other) => (i.ToDecimal() * other).ToUInt();
+
+    }
+
 
     extension<T>(IEnumerable<T> inp)
     {

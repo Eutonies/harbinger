@@ -1,0 +1,7 @@
+﻿@using Microsoft.AspNetCore.Components.Forms
+@rendermode HarbingerUIConstants.HarbingerRender
+
+<div class="harbinger-file-container" @ref="_dropZoneElement">
+    <p>Drop a file or paste an image from the clipboard or select a file using the input</p>
+    <InputFile OnChange="OnFileChange" @ref="_inputFile"></InputFile>
+</div>

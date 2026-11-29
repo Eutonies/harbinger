@@ -27,4 +27,18 @@ public static class HarbingerExtensions
     public static HarStripLinkTurn ToStripTurn(this HarLED led, int index, int turnIndex) =>
         new HarStripLinkTurn(led, LEDIndex: index, TurnIndex: turnIndex);
 
+    public static XYExt Extremes(this IEnumerable<XY> xys) => XYExt.From(xys);
+    public static XYExt Extremes(this IEnumerable<IPlaceable> xys) => XYExt.From(xys);
+
+    
+    public static HarStripColLnk ToLink(this HarLEDCol led, int index) => new HarStripColLnk(led, index);
+
+
+    extension(IExtremed ext)
+    {
+        public XY TopLeft => new XY(X: ext.MinX, Y: ext.MinY);
+        public XY TopRight => new XY(X: ext.MaxX, Y: ext.MinY);
+        public XY BottomLeft => new XY(X: ext.MinX, Y: ext.MaxX);
+        public XY BottomRight => new XY(X: ext.MaxX, Y: ext.MaxY);
+    }
 }

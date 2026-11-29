@@ -6,7 +6,7 @@ using Harbinger.Domain.Util;
 
 namespace Harbinger.Domain.Model;
 
-public record HarbingerFrame(int MinX, int MinY, int MaxX, int MaxY)
+public record HarbingerFrame(int MinX, int MinY, int MaxX, int MaxY) : IExtremed
 {
     public HarbingerFrame(int width, int height) : this(MinX: 0, MinY: 0, MaxX: width, MaxY: height) { }
 
@@ -54,6 +54,19 @@ public record HarbingerFrame(int MinX, int MinY, int MaxX, int MaxY)
     /// <param name="framFrom"></param>
     /// <returns></returns>
     public static HarMap operator /(HarFram framTo, HarFram framFrom) => new HarMap(From: framFrom, To: framTo);
+
+    public static HarFram operator *(HarFram fram, decimal factor) => new HarFram(
+        MinX: fram.MinX.MultiplyAndConvert(factor),
+        MinY: fram.MinY.MultiplyAndConvert(factor),
+        MaxX: fram.MaxX.MultiplyAndConvert(factor),
+        MaxY: fram.MaxY.MultiplyAndConvert(factor)
+        );
+    public static HarFram operator +(HarFram fram, XY vector) => new HarFram(
+        MinX: fram.MinX + vector.X,
+        MinY: fram.MinY + vector.Y,
+        MaxX: fram.MaxX + vector.X,
+        MaxY: fram.MaxY + vector.Y
+      );
 
 
     public static HarFram Framing(IEnumerable<HarLED> leds, int marginX = 0, int marginY = 0)

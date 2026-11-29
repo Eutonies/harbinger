@@ -82,6 +82,7 @@ public record HarbingerCoordinate(int X, int Y)
     public static XY operator -(XY fst, XY snd) => new XY(fst.X - snd.X, fst.Y - snd.Y);
     public static XY operator -(XY xy) => new XY(-xy.X, -xy.Y);
 
+    public static XY operator *(XY xy, decimal fact) => new XY(xy.X.MultiplyAndConvert(fact), xy.Y.MultiplyAndConvert(fact));
     public static XY operator *(XY xy, int fact) => new XY(xy.X * fact, xy.Y * fact);
     public static XY operator *(XY xy, HarDir dir) => dir.ToUnitVector()
         .Pipe(un => new XY(xy.X * un.X, xy.Y * un.Y));

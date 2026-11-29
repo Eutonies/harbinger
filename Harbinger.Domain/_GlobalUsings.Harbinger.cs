@@ -1,10 +1,10 @@
 ﻿global using HarLED = Harbinger.Domain.Model.HarbingerLED;
-global using HarPix = Harbinger.Domain.Model.HarbingerPixel;
-global using HarPixCo = Harbinger.Domain.Model.HarbingerPixelColor;
+global using HarLEDCol = Harbinger.Domain.Model.HarbingerColoredLED;
+global using HarColor = Harbinger.Domain.Model.HarbingerColor;
 global using XY = Harbinger.Domain.Model.HarbingerCoordinate;
+global using XYExt = Harbinger.Domain.Model.HarbingerCoordinateExtremes;
 global using HarFram = Harbinger.Domain.Model.HarbingerFrame;
 global using HarMap = Harbinger.Domain.Model.HarbingerCoordinateMapping;
-global using HarMaps = Harbinger.Domain.Model.HarbingerCoordinateMappings;
 
 global using GenIn = Harbinger.Domain.Generation.StripGenerationInput;
 global using GenTurn = Harbinger.Domain.Generation.StripGenerationInputTurn;
@@ -15,7 +15,12 @@ global using HarStripLink = Harbinger.Domain.Model.HarbingerStripLink;
 global using HarStripLinkTurn = Harbinger.Domain.Model.HarbingerStripTurnLink;
 global using HarStripLinkCol = Harbinger.Domain.Model.HarbingerStripVerticalLink;
 
+global using HarStripCol = Harbinger.Domain.Model.HarbingerColoredStrip;
+global using HarStripColLnk = Harbinger.Domain.Model.HarbingerColoredStripLink;
 
 global using HarDir = Harbinger.Domain.Model.HarbingerDirection;
 global using HarDirs = Harbinger.Domain.Model.HarbingerDirections;
 global using HarLoc = Harbinger.Domain.Model.HarbingerLocation;
+
+global using HarIm = Harbinger.Domain.Model.HarbingerImage;
+global using HarImPix = Harbinger.Domain.Model.HarbingerImagePixel;

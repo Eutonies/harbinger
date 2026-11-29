@@ -9,4 +9,7 @@ public partial class UploadPage
     private UploadSessionVmo? _session;
     private UploadSessionVmo Session => _session ??= new UploadSessionVmo(UiUpdateTask: () => InvokeAsync(StateHasChanged));
 
+    private Option<byte[]> ImageData = Option.Some(File.ReadAllBytes("c:/temp2/Victor-Borge.jpg")); 
+
+
 }
