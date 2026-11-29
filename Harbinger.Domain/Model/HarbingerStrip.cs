@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 
@@ -6,7 +7,7 @@ using Harbinger.Domain.Util;
 
 namespace Harbinger.Domain.Model;
 
-public record HarbingerStrip(HarFram Frame, IReadOnlyCollection<HarbingerStripLink> Links)
+public record HarbingerStrip(HarFram Frame, IReadOnlyCollection<HarbingerStripLink> Links) : IEnumerable<HarStripLink>
 {
     public static HarStripLinkTurn Turn(int index, XY xy, int turnIndex) => new HarStripLinkTurn(
         LED: new HarbingerLED(xy),
@@ -19,6 +20,28 @@ public record HarbingerStrip(HarFram Frame, IReadOnlyCollection<HarbingerStripLi
         ColumnIndex: columnIndex
         );
 
+    public IEnumerator<HarStripLink> GetEnumerator() => Links.GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
+    }
+
+    public HarbingerStrip ScaledTo(HarFram newFrame)
+    {
+        var mapping = newFrame / Frame;
+        var mappedLinks = Links
+          .Select(_ => mapping[_])
+          .ToArray();
+        var returnee = new HarStrip(
+            Frame: HarFram.Framing(mappedLinks.Select(_ => _.LED), marginX: 10, marginY: 10), 
+            Links: mappedLinks);
+        return returnee;
+    }
+
+
+
+
 }
 
 
@@ -27,6 +50,17 @@ public record HarbingerStrip(HarFram Frame, IReadOnlyCollection<HarbingerStripLi
 public closed record HarbingerStripLink(HarbingerLED LED, int LEDIndex) : IPlaceable
 {
     public XY Coordinate => LED.Coordinate;
+
+    public static HarStripLink operator +(HarStripLink lnk, XY deltaVector) => (lnk.Coordinate + deltaVector)
+        .ToLED()
+        .Pipe(led => lnk.With(led));
+
+    public HarStripLink With(HarLED led) => this switch
+    {
+        HarStripLinkCol col => new HarStripLinkCol(LED: led, LEDIndex: col.LEDIndex, ColumnIndex: col.ColumnIndex),
+        HarStripLinkTurn turn => new HarStripLinkTurn(LED: led, LEDIndex: turn.LEDIndex, TurnIndex: turn.TurnIndex)
+    };
+
 }
 
 public record HarbingerStripVerticalLink(HarbingerLED LED, int LEDIndex, int ColumnIndex) : HarbingerStripLink(LED, LEDIndex: LEDIndex);

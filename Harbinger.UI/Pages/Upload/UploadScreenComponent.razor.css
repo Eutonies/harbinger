@@ -1,0 +1,30 @@
+﻿.upload-screen-component {
+    content: '';
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2020 / 1684;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    background-image: url('images/upload/screen.webp');
+    padding:0px;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+}
+
+.upload-screen-drawing {
+    width: 90%;
+    height: 90%;
+}
+
+#upload-screen-drawing-svg {
+    width: 100%;
+    height: 100%;
+}
+#upload-screen-drawing-path {
+    fill: none;
+    stroke: rgba(15,15,15,0.2);
+    stroke-width: 1px;
+    margin: 0px;
+}

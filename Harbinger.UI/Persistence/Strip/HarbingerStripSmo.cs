@@ -48,6 +48,21 @@ public static class HarbingerStripSmoExtensions
                 .Select(_ => _.ToSMO())
                 .ToArray()
         ));
+
+    public static HarStrip? _playStrip;
+
+    public static HarStrip PlayStrip => _playStrip ??= LoadPlayStrip();
+
+    private static HarStrip LoadPlayStrip()
+    {
+        var file = PersistenceConstants.PlayStripFile;
+        var exists = File.Exists(file);
+        var jsonString = File.ReadAllText(file);
+        var deserialized = JsonSerializer.Deserialize<HarbingerStripSmo>(jsonString, _jsonOpts)!;
+        var returnee = deserialized.ToDomain();
+        return returnee;
+    }
+
     public static Option<string> SavedStripFile => Option.Some(PersistenceConstants.StripFile)
             .Where(File.Exists)
             .Map(File.ReadAllText);

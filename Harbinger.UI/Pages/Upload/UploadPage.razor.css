@@ -1,0 +1,32 @@
+﻿.upload-bg-color {
+    content: '';
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+    background-color: rgb(0,0,0);
+}
+
+
+.upload-bg {
+    content: '';
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    width: 1796px;
+    height: 992px;
+    z-index: 2;
+    background-image: url('images/upload/background.webp');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+
+.upload-screen-container {
+    position: absolute;
+    top: 20px;
+    left: 50px;
+    width: 700px;
+    z-index: 4;
+}

@@ -15,7 +15,7 @@
 
   
     <ItemGroup>
-      <None Include="data/*" CopyToOutputDirectory="Always"/>
+      <None Include="data/*" CopyToOutputDirectory="Always" />
       <None Update="Pages/Home/HomeFrameComponent.razor" CssScope="homeframe"></None>
       <None Update="Pages/Home/HomeFrameComponent.razor.css" CssScope="homeframe"></None>
       <None Update="Pages/Home/HomeHarbingerComponent.razor" CssScope="homeharbinger"></None>
@@ -26,6 +26,8 @@
       <None Update="Pages/Home/Home.razor.css" CssScope="home"></None>
       <None Update="Pages/Frame/FrameComponent.razor" CssScope="frame"></None>
       <None Update="Pages/Frame/FrameComponent.razor.css" CssScope="frame"></None>
+      <None Update="Pages/Upload/UploadScreenComponent.razor" CssScope="uploadscreen"></None>
+      <None Update="Pages/Upload/UploadScreenComponent.razor.css" CssScope="uploadscreen"></None>
     </ItemGroup>
 
   <ItemGroup>

@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Text;
 
+using Harbinger.Domain.Util;
+
 namespace Harbinger.Domain.Model;
 
 public record HarbingerFrame(int MinX, int MinY, int MaxX, int MaxY)
@@ -10,6 +12,13 @@ public record HarbingerFrame(int MinX, int MinY, int MaxX, int MaxY)
 
     public static HarFram From(int minX, int minY, int maxX, int maxY) => new HarFram(minX, minY, maxX, maxY);
     public static HarFram From(int width, int height) => new HarFram(width, height);
+
+    public HarFram WithWidth(int width) => (width.ToDecimal() / WidthDecimal)
+        .Pipe(fact => new HarFram(width: width, height: (HeightDecimal * fact).ToInt()));
+    public HarFram WithHeight(int height) => (height.ToDecimal() / HeightDecimal)
+        .Pipe(fact => new HarFram(width: (WidthDecimal * fact).ToInt(), height: height));
+
+
 
     public readonly XY TopLeft = new XY(MinX, MinY);
     public readonly XY TopRight = new XY(MaxX, MinY);
@@ -45,6 +54,26 @@ public record HarbingerFrame(int MinX, int MinY, int MaxX, int MaxY)
     /// <param name="framFrom"></param>
     /// <returns></returns>
     public static HarMap operator /(HarFram framTo, HarFram framFrom) => new HarMap(From: framFrom, To: framTo);
+
+
+    public static HarFram Framing(IEnumerable<HarLED> leds, int marginX = 0, int marginY = 0)
+    {
+        var (minX, minY, maxX, maxY) = Tuples.InitTuple4(() => 0);
+        foreach(var led in leds)
+        {
+            var (x, y) = led.Coordinate;
+            if (x < minX)
+                minX = x;
+            else if (x > maxX)
+                maxX = x;
+            if (y < minY)
+                minY = y;
+            else if (y > maxY)
+                maxY = y;
+        }
+        return new HarFram(MinX: minX - marginX, MinY: minY - marginY, MaxX: maxX + marginX, MaxY: maxY + marginY);
+
+    }
 
 
 }
