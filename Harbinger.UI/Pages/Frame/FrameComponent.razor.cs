@@ -9,8 +9,21 @@ namespace Harbinger.UI.Pages.Frame;
 
 public partial class FrameComponent
 {
+    private const string ClsBase = "frame";
+    private const string ClsButton = $"{ClsBase}-button";
+    private const string ClsButtonLabel = $"{ClsButton}-label";
+    private const string ClsButtonComponent = $"{ClsButton}-component";
+    private const string ClsCoordinates = "coord";
+    private const string ClsCoordinateText = "coord-label";
+    private const string ClsTurns = "turns";
+
+
     private const int NoOfMarginSpaces = 17;
     private static readonly string MarginSpaces = NoOfMarginSpaces.ToSpaces();
+
+
+    [CascadingParameter]
+    public FrameSessionVmo Session { get; set; }
 
     [Parameter]
     public FrameStripVmo Strip { get; set; }
@@ -40,8 +53,44 @@ public partial class FrameComponent
 
     }
 
+    private IReadOnlyCollection<CoordinateHighlight> CollectColumnCoordinates()
+    {
+        var returnee = new List<CoordinateHighlight>();
+        returnee.AddRange(Points.OfType<HarStripLinkTurn>().Select(_ => new CoordinateHighlight(_)));
+        var cols = Points
+            .OfType<HarStripLinkCol>()
+            .ToArray();
+        returnee.AddRange(cols.Select(_ => new CoordinateHighlight(_)));
+        return returnee;
+    }
 
-    private IReadOnlyCollection<CoordinateText> CollectTextPoints()
+    private IReadOnlyCollection<CoordinateHighlight> CollectTurnCoordinates()
+    {
+        var returnee = new List<CoordinateHighlight>();
+        returnee.AddRange(Points.OfType<HarStripLinkTurn>().Select(_ => new CoordinateHighlight(_)));
+        return returnee;
+    }
+
+
+
+    private IReadOnlyCollection<CoordinateText> CollectTurnTextPoints()
+    {
+        var returnee = new List<CoordinateText>();
+        var turnPoints = Strip
+            .OfType<HarStripLinkTurn>()
+            .ToArray();
+        returnee.AddRange(turnPoints.Select(_ => new CoordinateText(_)));
+        return returnee;
+    }
+    private IReadOnlyCollection<CoordinateHighlight> CollectTurns()
+    {
+        var returnee = new List<CoordinateHighlight>();
+        returnee.AddRange(Points.OfType<HarStripLinkTurn>().Select(_ => new CoordinateHighlight(_)));
+        return returnee;
+    }
+
+
+    private IReadOnlyCollection<CoordinateText> CollectColumnTextPoints()
     {
         var returnee = new List<CoordinateText>();
         var cols = Strip
@@ -51,27 +100,27 @@ public partial class FrameComponent
             .Select(pa => pa.Col[pa.AvgIndx])
             .ToArray();
         returnee.AddRange(cols.Select(_ => new CoordinateText(_)));
-        var turnPoints = Strip
-            .OfType<HarStripLinkTurn>()
-            .ToArray();
-        returnee.AddRange(turnPoints.Select(_ => new CoordinateText(_)));
         return returnee;
     }
 
 
-    private IReadOnlyCollection<CoordinateHighlight> CollectHightlights()
+    private void OnShowCoordinatesButtonClicked() => Session.ShowLEDCoordinates = !Session.ShowLEDCoordinates;
+    private void OnShowCoordinateLabelsButtonClicked()
     {
-        var returnee = new List<CoordinateHighlight>();
-        returnee.AddRange(Points.OfType<HarStripLinkTurn>().Select(_ => new CoordinateHighlight(_)));
-        var cols = Points
-            .OfType<HarStripLinkCol>()
-            .GroupBy(_ => _.ColumnIndex)
-            .Select(_ => _.OrderBy(_ => _.LEDIndex))
-            .SelectMany(grp => grp.Take(10).Concat(grp.Reverse().Take(10)))
-            .ToArray();
-        returnee.AddRange(cols.Select(_ => new CoordinateHighlight(_)));
-        return returnee;
+        if(Session.ShowLEDCoordinates)
+            Session.ShowCoordinateTexts = !Session.ShowCoordinateTexts;
     }
+    private void OnShowTurnsButtonClicked() => Session.ShowTurns = !Session.ShowTurns;
+    private string ShowCoordinatesButtonClass => ButtonClass(ClsCoordinates, isDisabled: false, isOn: Session.ShowLEDCoordinates);
+    private string ShowCoordinateLabelsButtonClass => ButtonClass(ClsCoordinateText, isDisabled: Session.ShowCoordinateTextsIsDisabled, isOn: Session.ShowCoordinateTexts);
+    private string ShowTurnsButtonClass => ButtonClass(ClsTurns, isDisabled: false, isOn: Session.ShowTurns);
+    private string ButtonClass(string specButtonClass, bool isDisabled, bool isOn) => ((isDisabled, isOn) switch
+    {
+        (true, _) => "disabled",
+        (_, true) => "on",
+        _ => "off"
+    }).Pipe(cls => ClsButton.CssSplitPer(specButtonClass, cls));
+
 
     private record CoordinateHighlight(HarStripLink Link)
     {

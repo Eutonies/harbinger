@@ -18,6 +18,78 @@
     background-image: url('images/frame/frames.webp');
 }
 
+
+/* Buttons */
+.frame-buttons {
+    position: absolute;
+    left: 8%;
+    bottom: 55%; 
+    z-index: 11;
+    width: 30%;
+    height: 30%;
+    display: flex;
+    flex-direction: row;
+    align-items: start;
+}
+
+.frame-button-component {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 10%;
+    aspect-ratio: 10 / 14;
+    margin-left: 2%;
+
+}
+.frame-button {
+    position: relative;
+    width: 65%;
+    margin-left: 17%;
+    aspect-ratio: 1 / 1;
+    cursor: pointer;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+.frame-button-on {
+    background-image: url('images/frame/switch-on.webp');
+}
+.frame-button-off {
+    background-image: url('images/frame/switch-off.webp');
+}
+.frame-button-disabled {
+    background-image: url('images/frame/switch-disabled.webp');
+}
+.frame-button-coord {
+}
+.frame-button-coord-label {
+}
+.frame-button-turns {
+}
+.frame-button-label {
+    position: absolute;
+    top: 70%;
+    left: 0%;
+    width: 100%;
+    height: 20%;
+    text-align: center;
+    font-family: 'Bodoni';
+    font-size: 0.6rem;
+    aspect-ratio: 1029 / 263;
+    color: rgb(250,250,250);
+    text-shadow: 1px 1px rgb(15,15,15);
+    background-image: url('images/frame/label.webp');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+.frame-button-label-coord {
+}
+.frame-button-label-coord-label {
+}
+.frame-button-label-turns {
+}
+
+
+/* SVG */
 .frame-content {
     content: '';
     position: absolute;
@@ -33,6 +105,7 @@
     position: absolute;
     top: 0%;
     left: 0%;
+    width: 100%;
     height: 100%;
     display: flex;
     flex-direction: row;
@@ -40,10 +113,10 @@
 }
 
 #harbinger-frame-drawing-svg {
-    heighta: 100%;
+    heighta: 56.3721%;
     width: 100%;
     margin-top: 0%;
-    margin-left: 20%;
+    margin-left: 00%;
 }
 
 #harbinger-frame-drawing-path {

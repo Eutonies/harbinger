@@ -2,6 +2,21 @@
     <div class="frame-bg">
 
     </div>
+    <div class="frame-buttons">
+        <div class="@ClsButtonComponent">
+            <div class="@ShowCoordinatesButtonClass" @onclick="OnShowCoordinatesButtonClicked"></div>
+            <div class="@ClsButtonLabel.CssSplitPer(ClsCoordinates)">Coordinates</div>
+        </div>
+        <div class="@(ClsButtonComponent)">
+            <div class="@ShowCoordinateLabelsButtonClass" disabled="@Session.ShowCoordinateTextsDisabledAttr" @onclick="OnShowCoordinateLabelsButtonClicked"></div>
+            <div class="@ClsButtonLabel.CssSplitPer(ClsCoordinateText)">Labels</div>
+        </div>
+        <div class="@(ClsButtonComponent)">
+            <div class="@ShowTurnsButtonClass" @onclick="OnShowTurnsButtonClicked"></div>
+            <div class="@ClsButtonLabel.CssSplitPer(ClsTurns)">Turns</div>
+        </div>
+
+    </div>
     <div class="frame-content">
         <div class="frame-drawing">
             <?xml version="1.0" encoding="UTF-8" standalone="no" ?>
@@ -15,15 +30,33 @@
                       d="@DrawStrip()">
                     <title>Frame</title>
                 </path>
-                @foreach(var txt in CollectTextPoints())
+                @if (Session.ShowLEDCoordinates)
                 {
-                    <g><text x="@txt.X" y="@(txt.Y)" class="@txt.Class">@txt.Text</text></g>
+                    foreach (var c in CollectColumnCoordinates())
+                    {
+                        <circle cx="@c.X" cy="@c.Y" r="@c.R" class="@c.Class"></circle>
+                    }
+                    if(Session.ShowCoordinateTexts)
+                    {
+                        foreach (var txt in CollectColumnTextPoints())
+                        {
+                            <g><text x="@txt.X" y="@(txt.Y)" class="@txt.Class">@txt.Text</text></g>
+                        }
+                        
+                    }
                 }
-                @foreach (var c in CollectHightlights())
+                @if(Session.ShowTurns)
                 {
-                    <circle cx="@c.X" cy="@c.Y" r="@c.R" class="@c.Class"></circle>
+                    foreach (var c in CollectTurnCoordinates())
+                    {
+                        <circle cx="@c.X" cy="@c.Y" r="@c.R" class="@c.Class"></circle>
+                    }
+                    foreach (var txt in CollectTurnTextPoints())
+                    {
+                        <g><text x="@txt.X" y="@(txt.Y)" class="@txt.Class">@txt.Text</text></g>
+                    }
+                    
                 }
-
             </svg>
         </div>
     </div>
