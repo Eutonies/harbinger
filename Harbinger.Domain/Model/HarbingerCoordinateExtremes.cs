@@ -8,6 +8,16 @@ namespace Harbinger.Domain.Model;
 
 public record HarbingerCoordinateExtremes(int MinX, int MinY, int MaxX, int MaxY) : IExtremed
 {
+    public readonly XY TopLeft = new XY(MinX, MinY);
+    public readonly XY TopRight = new XY(MaxX, MinY);
+    public readonly XY BottomLeft = new XY(MinX, MaxY);
+    public readonly XY BottomRight = new XY(MaxX, MaxY);
+
+
+
+    public int WidthByExtremes => MaxX - MinX;
+    public int HeightByExtremes => MaxY - MinY;
+
     public static XYExt From(IEnumerable<XY> xys)
     {
         if (!xys.Any())

@@ -33,6 +33,7 @@ public static class NumberExtensions
             }
         }
         public double Sqrt() => Math.Sqrt(d);
+        public double Pow2() => d * d;
     }
 
     extension(int i)
@@ -42,6 +43,7 @@ public static class NumberExtensions
         public int DivideByWithDecimals(int other) => (i.ToDecimal() / (other.ToDecimal())).ToInt();
 
         public int MultiplyAndConvert(decimal other) => (i.ToDecimal() * other).ToInt();
+        public int Pow2() => i * i;
 
     }
 
@@ -52,6 +54,7 @@ public static class NumberExtensions
         public uint DivideByWithDecimals(uint other) => (i.ToDecimal() / (other.ToDecimal())).ToUInt();
 
         public uint MultiplyAndConvert(decimal other) => (i.ToDecimal() * other).ToUInt();
+        public uint Pow2() => i * i;
 
     }
 

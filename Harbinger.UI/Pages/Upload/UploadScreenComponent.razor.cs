@@ -24,11 +24,11 @@ public partial class UploadScreenComponent
         .Map(_ => _.Frame().Deform(addToMaxY: 100));
 
 
-    private string DrawDots()
+    private MarkupString DrawDots()
     {
         var stripOpt = Strip;
         if (stripOpt.IsNone)
-            return "";
+            return new MarkupString("");
         var strip = stripOpt.Get;
         var sb = new StringBuilder();
         
@@ -37,7 +37,7 @@ public partial class UploadScreenComponent
             var circleCommand = lnk.ToCircle(lnk.LED.Color, radius: 3);
             sb.AppendLine($"{MarginSpaces}{circleCommand}");
         }
-        return sb.ToString();
+        return new MarkupString(sb.ToString());
     }
 
 

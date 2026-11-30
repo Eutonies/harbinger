@@ -45,6 +45,11 @@ public static class HarbingerExtensions
 
     public static HarFram Frame(this IExtremed extremed) => extremed.Extremes().Frame();
 
+    public static bool ContainsCoordinate(this IExtremed ex, XY point) => ex.ContainsCoordinateByX(point) && ex.ContainsCoordinateByY(point);
+
+    public static bool ContainsCoordinateByX(this IExtremed ex, XY point) => point.X >= ex.MinX && point.X <= ex.MaxX;
+    public static bool ContainsCoordinateByY(this IExtremed ex, XY point) => point.Y >= ex.MinY && point.Y <= ex.MaxY;
+
 
 
     public static HarStripColLnk ToLink(this HarLEDCol led, int index) => new HarStripColLnk(led, index);

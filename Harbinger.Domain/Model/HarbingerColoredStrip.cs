@@ -9,16 +9,16 @@ public record HarbingerColoredStrip(IReadOnlyCollection<HarStripColLnk> LEDs) : 
 {
 
     private XYExt? _extremes;
+    private XYExt Ext => _extremes ??= this.ExtremesFromContained();
 
     public int MinX => Ext.MinX;
 
     public int MinY => Ext.MinY;
 
-    public int MaxX => MaxX;
+    public int MaxX => Ext.MaxX;
 
-    public int MaxY => MaxY;
+    public int MaxY => Ext.MaxY;
 
-    private XYExt Ext => _extremes ??= this.Extremes();
 
 
     public IEnumerator<HarStripColLnk> GetEnumerator() => LEDs.GetEnumerator();

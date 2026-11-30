@@ -21,7 +21,7 @@ public static class SVGExtensions
 
 
     public static string ToCircle(this XY xy, HarColor col, int radius) => 
-        $"<circle cx=${xy.X} cy={xy.Y} r={radius} fill=\"rgba({col.Red},{col.Green},{col.Blue},{col.Alpha})\"/>";
+        $"<circle cx={xy.X} cy={xy.Y} r={radius} fill=\"rgba({col.Red},{col.Green},{col.Blue},{col.Alpha})\"/>";
     public static string ToCircle(this IPlaceable pl, HarColor col, int radius) => 
         pl.Coordinate.ToCircle(col, radius: radius);
 

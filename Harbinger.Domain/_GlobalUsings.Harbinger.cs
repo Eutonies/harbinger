@@ -24,3 +24,6 @@ global using HarLoc = Harbinger.Domain.Model.HarbingerLocation;
 
 global using HarIm = Harbinger.Domain.Model.HarbingerImage;
 global using HarImPix = Harbinger.Domain.Model.HarbingerImagePixel;
+
+global using ReachRes = Harbinger.Domain.Reach.ReachResult;
+global using ReachBox = Harbinger.Domain.Reach.ReachBox;

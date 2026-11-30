@@ -28,8 +28,8 @@ public record HarbingerCoordinate(int X, int Y)
     public decimal DiagonalLength(XY oth)
     {
         var diagonalVector = this - oth;
-        var horizontalDiffSquared = (diagonalVector.X ^ 2).ToDecimal();
-        var verticalDiffSquard = (diagonalVector.Y ^ 2).ToDecimal();
+        var horizontalDiffSquared = (diagonalVector.X.Pow2()).ToDecimal();
+        var verticalDiffSquard = (diagonalVector.Y.Pow2()).ToDecimal();
         var diagonalLength = (horizontalDiffSquared + verticalDiffSquard).Sqrt();
         return diagonalLength;
     }

@@ -18,53 +18,105 @@ public static class DisplayCalculator
 
         var dimensions = Dimensions.From(strip, image);
         var (scaledStrip, scaledImage) = MatchScale(strip, image, dimensions);
-        var adjustments = ShiftStripToCenter(strip, image, dimensions);
+        dimensions = Dimensions.From(scaledStrip, scaledImage);
+        var adjustments = ShiftStripToCenter(scaledStrip, scaledImage, dimensions);
         var (adjustedStrip, adjustedImage) = adjustments
             .Pipe(adj => (adj.AdjustedStrip, adj.AdjustedImage));
-        var reaches = adjustedStrip.Links.CalculateReach(adjustedStrip.Frame);
-        var innerCirkels = reaches.Reaches
-            .Select(_ => (Link: _.Placeable, InnerCirkel: _.InnerCirkel
-                .Select(_ => _.Coordinate.AsLong).ToHashSet())
-            ).ToDictionarySafe(_ => _.Link.Coordinate.AsLong, _ => _ .InnerCirkel);
-        var outerCirkels = reaches.Reaches
-            .Select(_ => (Link: _.Placeable, OuterCirkel: _.OuterCirkel
-                .Select(_ => _.Coordinate.AsLong).ToHashSet())
-            ).ToDictionarySafe(_ => _.Link.Coordinate.AsLong, _ => _.OuterCirkel);
-
-        var calcPixels = reaches.Reaches
-            .SelectMany(reach => reach.Relations
-                .Select(rel => (
-                    Link: reach.Placeable,
-                    Relation: rel.Coordinate,
-                    RelationId: rel.Coordinate.AsLong,
-                    rel.Closeness,
-                    LinkId: reach.Placeable.Coordinate.AsLong))
-                .Select(pa => new CalculationPixel(
-                    Coordinate: pa.Relation,
-                    Link: pa.Link,
-                    Closeness: pa.Closeness,
-                    IsInnerCirkel: innerCirkels[pa.LinkId].Contains(pa.RelationId),
-                    IsOuterCirkel: outerCirkels[pa.LinkId].Contains(pa.RelationId)
-                    )
-                )
-            ).ToArray();
-        var pixelMap = calcPixels
-            .ToDictionarySafe(_ => _.Coordinate.AsLong);
-        foreach (var imPix in image)
-            pixelMap[imPix.Coordinate.AsLong].Color = Option.Some(imPix.Color);
-
-        var calcGroups = calcPixels
-            .GroupBy(_ => _.Link.Coordinate.AsLong)
-            .Select(grp => new CalculationPixelGroup(grp.First().Link, Pixels: grp.ToArray()))
+        var reaches = adjustedStrip.CalculateReach().Boxes
+            .OrderBy(_ => _.MinX)
+            .ThenBy(_ => _.MinY)
             .ToArray();
-        var coloredLinks = calcGroups
-            .Select(_ => _.ToColoredLink())
-            .OrderBy(_ => _.Index)
+
+        PrintImageAndStripFacts(adjustedStrip, image);
+
+        var lastFoundReach = Option.None<ReachBox>();
+        var sortedImagePixels = adjustedImage
+            .OrderBy(_ => _.Coordinate.X)
+            .ThenBy(_ => _.Coordinate.Y);
+        var pixelsCount = adjustedImage.Count().ToDecimal();
+        var foundCount = 0;
+        pixit:foreach (var (imPix, indx) in adjustedImage.ZipWithIndex())
+        {
+            foreach (var reused in lastFoundReach)
+            {
+                if (reused.ContainsCoordinate(imPix.Coordinate))
+                {
+                    reused.Add(imPix.Coordinate, imPix.Color);
+                    continue pixit;
+                }
+                if (reused.MaxX < imPix.Coordinate.X)
+                {
+                    var reachCountBefore = reaches.Length;
+                    reaches = reaches
+                        .Where(_ => _.MaxX > imPix.Coordinate.X)
+                        .ToArray();
+                    var reachCountAfter = reaches.Length;
+                    var progress = indx.ToDecimal() / pixelsCount * 100m;
+                    if(reachCountAfter != reachCountBefore)
+                        Console.WriteLine($"Dumped {reachCountBefore - reachCountAfter} reaches. Progress: {progress.ToString("N2")}%");
+                }
+
+            }
+            var relReach = reaches.FirstOption(_ => _.ContainsCoordinate(imPix.Coordinate));
+            foreach (var reach in relReach)
+            {
+                lastFoundReach = relReach;
+                reach.Add(imPix.Coordinate, imPix.Color);
+                foundCount += 1;
+                if (foundCount % 1000 == 0)
+                    Console.WriteLine($"Found: {foundCount}");
+            }
+        }
+        var coloredLinks = reaches
+            .Select(_ => _.ToColorLink())
             .ToArray();
+
         var returnee = new HarStripCol(coloredLinks);
         return returnee;
 
     }
+
+    private static void PrintImageAndStripFacts(HarStrip strip, HarIm image)
+    {
+        var stripImplicitExt = strip.ExtremesFromContained();
+        var stripFrameExt = strip.Frame.Extremes();
+        var imageExt = image.ExtremesFromContained();
+        var (strImpLeftTop, strImpRightTop, strImpLeftBottom, strImpRightBottom) = stripImplicitExt
+            .Pipe(ext => (ext.TopLeft, ext.TopRight, ext.BottomLeft, ext.BottomRight));
+        var (strFramLeftTop, strFramRightTop, strFramLeftBottom, strFramRightBottom) = stripFrameExt
+            .Pipe(ext => (ext.TopLeft, ext.TopRight, ext.BottomLeft, ext.BottomRight));
+        var (imLeftTop, imRightTop, imLeftBottom, imRightBottom) = imageExt
+            .Pipe(ext => (ext.TopLeft, ext.TopRight, ext.BottomLeft, ext.BottomRight));
+
+
+
+        Console.WriteLine($"Strip extremes by contained: {strImpLeftTop} ------- {strImpRightTop}");
+        Console.WriteLine($"                                  |                                   |       ");
+        Console.WriteLine($"                             {strImpLeftBottom} ------- {strImpRightBottom}");
+
+        Console.WriteLine($"Strip extremes by frame:      {strFramLeftTop} ------- {strFramRightTop}");
+        Console.WriteLine($"                                  |                                   |       ");
+        Console.WriteLine($"                             {strFramLeftBottom} ------- {strFramRightBottom}");
+
+        Console.WriteLine($"Image extremes:              {imLeftTop} ------- {imRightTop}");
+        Console.WriteLine($"                                  |                                   |       ");
+        Console.WriteLine($"                             {imLeftBottom} ------- {imRightBottom}");
+
+
+        var (impWidth, impHeight) = stripImplicitExt.Pipe(ext => (ext.WidthByExtremes, ext.HeightByExtremes));
+        var (framWidth, framHeight) = stripFrameExt.Pipe(ext => (ext.WidthByExtremes, ext.HeightByExtremes));
+        var (imWidth, imHeight) = imageExt.Pipe(ext => (ext.WidthByExtremes, ext.HeightByExtremes));
+        Console.WriteLine($"Extremes measurements:");
+        Console.WriteLine($"  Strip by implicit: width: {impWidth}, height: {impHeight}, area: {impWidth * impHeight}");
+        Console.WriteLine($"  Strip by frame:    width: {framWidth}, height: {framHeight}, area: {framWidth * framHeight}");
+        Console.WriteLine($"  Image:             width: {imWidth}, height: {imHeight}, area: {imWidth * imHeight}");
+
+
+        var tessum = "";
+
+
+    }
+
 
     private static XYAdjusted ShiftStripToCenter(this HarStrip strip, HarIm image, Dimensions dims)
     {
@@ -195,11 +247,8 @@ public static class DisplayCalculator
         /// <param name="othWidth"></param>
         /// <param name="othHeight"></param>
         /// <returns></returns>
-        private decimal AdjustmentFactorBy(decimal width, decimal height, decimal othWidth, decimal othHeight) => (width > height) switch
-        {
-            true => height / othHeight,
-            _ => width / othWidth
-        };
+        private decimal AdjustmentFactorBy(decimal width, decimal height, decimal othWidth, decimal othHeight) =>
+            decimal.Max(width / othWidth, height / othHeight);
     }
 
     private record CalculationPixel(XY Coordinate, HarStripLink Link, int Closeness, bool IsInnerCirkel, bool IsOuterCirkel)

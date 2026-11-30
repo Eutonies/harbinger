@@ -40,7 +40,7 @@ public record HarbingerImage(uint WidthInPixels, uint HeightInPixels, IReadOnlyC
     }
 
     private XYExt? _ext;
-    private XYExt Extrems => _ext ??= this.Extremes();
+    private XYExt Extrems => _ext ??= this.ExtremesFromContained();
     public int MinX => Extrems.MinX;
 
     public int MinY => Extrems.MinY;

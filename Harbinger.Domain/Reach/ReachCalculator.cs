@@ -10,121 +10,184 @@ namespace Harbinger.Domain.Reach;
 public static class ReachCalculator
 {
 
-    public static ReachResult<TEnt> CalculateReach<TEnt>(this IEnumerable<TEnt> entities, HarFram frame) where TEnt : IPlaceable
+    public static ReachRes CalculateReach(this HarStrip strip)
     {
-        var state = new CalculationState<TEnt>(frame, entities.ToReadOnly());
-        while(state.CanRunAnotherRound)
-        {
-            var noOfCoordinatesAdded = state.RunRound();
-            Console.WriteLine($"During round {state.CurrentRoundNo}, {noOfCoordinatesAdded} coordinates were added to result");
-        }
-        var returnReaches = state.Entities
-            .Select(_ => _.ToReach())
+        var frameByCoordinates = strip.ExtremesFromContained().Frame();
+
+        var cols = strip.Links
+            .OfType<HarStripLinkCol>()
+            .GroupBy(_ => _.ColumnIndex)
+            .OrderBy(_ => _.Key)
+            .Select(grp => grp.OrderBy(_ => _.LEDIndex).ToArray())
             .ToArray();
-        var returnee = new ReachResult<TEnt>(returnReaches, frame);
+        var turns = strip.Links
+            .OfType<HarStripLinkTurn>()
+            .OrderBy(_ => _.TurnIndex)
+            .ToArray();
+        var colResultHolder = new ReachBox[cols.Length][];
+        int? minX = null;
+        for(var indx = 0; indx < cols.Length; indx++)
+        {
+            var colRes = cols.CalculateColumn(colIndx: indx, frame: frameByCoordinates, out var maxTakenX, minX: minX);
+            colResultHolder[indx] = colRes;
+            minX = maxTakenX + 1;
+        }
+        colResultHolder.NormalizeYValuesBeforeTurns();
+
+        var turnResultHolder = new ReachBox[turns.Length];
+        int? minTurnX = null;
+        for(var indx = 0; indx < turns.Length; indx++)
+        {
+            turnResultHolder[indx] = turns.CalculateTurn(
+                turnIndx: indx,
+                lastCol: colResultHolder[indx],
+                frame: frameByCoordinates,
+                out int maxXTaken,
+                minX: minTurnX);
+            minTurnX = maxXTaken + 1;
+        }
+        var allBoxes = colResultHolder
+            .SelectMany(_ => _)
+            .Concat(turnResultHolder)
+            .OrderBy(_ => _.Link.LEDIndex)
+            .ToArray();
+        var res = new ReachRes(allBoxes);
+        return res;
+
+    }
+
+    private static ReachBox CalculateTurn(
+        this HarStripLinkTurn[] turns,
+        int turnIndx,
+        ReachBox[] lastCol,
+        HarFram frame,
+        out int maxXTaken,
+        int? minX
+        )
+    {
+        var turn = turns[turnIndx];
+        var xy = turn.Coordinate;
+        var lastTurnOpt = Option.From(turnIndx - 1)
+            .Where(_ => _ > 0)
+            .Map(_ => turns[_]);
+        var nextTurnOpt = Option.From(turnIndx + 1)
+            .Where(_ => _ < turns.Length)
+            .Map(_ => turns[_]);
+        var (firstBox, lastBox) = (lastCol.First(), lastCol.Last());
+        var lastColYIncreases = lastBox.MinY > firstBox.MinY;
+        minX ??= frame.MinX;
+        maxXTaken = nextTurnOpt
+            .MapVal(_ => _.Coordinate.X)
+            .MapVal(_ => _ - xy.X)
+            .MapVal(_ => _.DivideByWithDecimals(2))
+            .MapVal(_ => xy.X + _)
+            .OrElse(frame.MaxX);
+
+
+        var (minY, maxY) = lastColYIncreases switch
+        {
+            true => (lastBox.MaxY + 1, frame.MaxY),
+            _ => (frame.MinY, lastBox.MinY - 1)
+        };
+        var returnee = new ReachBox(
+            Link: turn,
+            MinX: minX.Value,
+            MinY: minY,
+            MaxX: maxXTaken,
+            MaxY: maxY);
         return returnee;
     }
 
-
-
-
-    private record CalculationState<TEnt>(HarFram Frame, IReadOnlyCollection<TEnt> InputEntities) where TEnt : IPlaceable
+    private static void NormalizeYValuesBeforeTurns(this ReachBox[][] cols)
     {
-        private int _roundNo = 0;
-        public int CurrentRoundNo => _roundNo;
-        private bool _canRunAnotherRound = true;
-        public bool CanRunAnotherRound => _canRunAnotherRound;
-
-        private readonly Dictionary<ulong, CalculationEntity<TEnt>> _pointsTaken = new Dictionary<ulong, CalculationEntity<TEnt>>();
-
-        public readonly CalculationEntity<TEnt>[] Entities = InputEntities
-            .Select(ent => new CalculationEntity<TEnt>(ent, ent.Coordinate))
-            .ToArray();
-
-        private bool IsWithinBounds(XY coord) => Frame.IsWithinFrame(coord);
-        private bool IsUpForGrabs(XY coord) => !_pointsTaken.ContainsKey(coord.AsLong) && IsWithinBounds(coord);
-
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <returns>No of coordinates added this round</returns>
-        public int RunRound()
+        for(var colIndx = 1; colIndx < cols.Length; colIndx++)
         {
-            var noOfCoordinatesAddedThisRound = 0;
-            var evenRound = _roundNo % 2 == 0;
-            var sortedEntities = (Entities.Cipe(_ => evenRound, coll => coll.OrderBy(_ => _.Coordinate.AsLong)) ?? Entities.OrderByDescending(_ => _.Coordinate.AsLong))
-                .ToReadOnly();
-            foreach(var ent in sortedEntities)
+            var col = cols[colIndx];
+            var (firstBox, lastBox) = (col.First(), col.Last());
+            var yIncreases = lastBox.MinY > firstBox.MinY;
+            var lastCol = cols[colIndx - 1];
+
+            var endLast = lastCol.Last();
+            var beginThis = col.First();
+            if(yIncreases) // minY intersects with turn box
             {
-                var possibles = ent.PossibleNextSteps(Frame);
-                var filteredPossibles = possibles
-                    .Where(IsUpForGrabs)
-                    .DistinctBy(_ => _.AsLong)
-                    .ToArray();
-                foreach (var poss in filteredPossibles)
-                {
-                    ent.Add(poss);
-                    _pointsTaken[poss.AsLong] = ent;
-                    noOfCoordinatesAddedThisRound += 1;
-                }
+                var minOfMinYs = int.Min(endLast.MinY, beginThis.MinY);
+                if (endLast.MinY != minOfMinYs)
+                    lastCol[lastCol.Length - 1] = endLast.With(minY: minOfMinYs);
+                if (beginThis.MinY != minOfMinYs)
+                    col[0] = beginThis.With(minY: minOfMinYs);
             }
-            if (noOfCoordinatesAddedThisRound == 0)
-                return UpdateCanRunAndReturn(noOfCoordinatesAddedThisRound);
-            var addedThisRoundByEntitiesCount = 0;
-            foreach(var ent in sortedEntities)
-                addedThisRoundByEntitiesCount += ent.NextRound();
-            _roundNo += 1;
-            return UpdateCanRunAndReturn(addedThisRoundByEntitiesCount);
+            else
+            {
+                var maxOfMaxYs = int.Max(endLast.MaxY, beginThis.MaxY);
+                if (endLast.MaxY != maxOfMaxYs)
+                    lastCol[lastCol.Length - 1] = endLast.With(maxY: maxOfMaxYs);
+                if (beginThis.MaxY != maxOfMaxYs)
+                    col[0] = beginThis.With(maxY: maxOfMaxYs);
+            }
         }
-        private int UpdateCanRunAndReturn(int addedThisRound)
-        {
-            _canRunAnotherRound = addedThisRound > 0;
-            return addedThisRound;
-        }
-
     }
 
 
-    private record CalculationEntity<TEnt>(TEnt Entity, XY Coordinate) where TEnt : IPlaceable
+    private static ReachBox[] CalculateColumn(
+        this HarStripLinkCol[][] cols, 
+        int colIndx, 
+        HarFram frame,
+        out int maxTakenX,
+        int? minX)
     {
+        minX ??= frame.MinX;
+        var col = cols[colIndx];
+        var nextCol = Option.From(colIndx + 1)
+            .Where(_ => _ < cols.Length)
+            .Map(_ => cols[_]);
 
-        public readonly ulong Id = Coordinate.AsLong;
-        private int _roundNo = 0;
-        private readonly List<ReachRelation> _relations = new List<ReachRelation>();
+        var avgColX = col.AvgWithDecimals(_ => _.Coordinate.X);
+        var avgHalfDistY = Enumerable.Range(0, col.Length - 1)
+            .Select(indx => col[indx + 1].Coordinate.Y - col[indx].Coordinate.Y)
+            .AvgWithDecimals()
+            .DivideByWithDecimals(2);
 
-        private List<XY> _addedThisRound = new List<XY>();
-        private IReadOnlyCollection<XY> _addedLastRound = [Coordinate];
+        maxTakenX = nextCol
+            .MapVal(col => col.AvgWithDecimals(_ => _.Coordinate.X))
+            .MapVal(nextX => (nextX - avgColX).DivideByWithDecimals(2))
+            .MapVal(dist => avgColX + dist)
+            .OrElse(frame.MaxX);
 
-        public IReadOnlyCollection<XY> PossibleNextSteps(HarFram fram)
+        var returnee = new ReachBox[col.Length];
+
+        int? lastY = null;
+        for(var indx = 0; indx < col.Length; indx++)
         {
-            var suggestionDict = new Dictionary<ulong, XY>();
-            foreach (var lassi in _addedLastRound)
-                foreach (var nxt in lassi.InAllDirections.WhereNot(sugg => suggestionDict.ContainsKey(sugg.AsLong)))
-                    if (fram.IsWithinFrame(nxt))
-                        suggestionDict[nxt.AsLong] = nxt;
-            return suggestionDict.Values;
-        }
+            var (startY, endY) = (col.First(), col.Last())
+                .Map(_ => _.Coordinate.Y);
+            var yIncreases = endY > startY;
 
-        public Reach<TEnt> ToReach() => new Reach<TEnt>(Entity, _relations.ToArray());
-
-        public void Add(XY xy)
-        {
-            _relations.Add(new ReachRelation(xy, Closeness: _roundNo));
-            _addedThisRound.Add(xy);
+            var lnk = col[indx];
+            var nextOpt = Option.From(indx + 1)
+                .Where(_ => _ < col.Length)
+                .Map(_ => col[_]);
+            foreach(var next in nextOpt)
+            {
+                var distanceToNext = next.Coordinate.Y - lnk.Coordinate.Y;
+                var halfDistance = distanceToNext.DivideByWithDecimals(2);
+                var frontY = lnk.Coordinate.Y + halfDistance;
+                var hindmostY = Option.FromVal(lastY)
+                 .MapVal(lasY => lasY + (yIncreases ? 1 : -1))
+                 .OrElse(lnk.Coordinate.Y - halfDistance);
+                var (minY, maxY) = frontY > hindmostY ? (hindmostY, frontY) : (frontY, hindmostY);
+                var box = new ReachBox(Link: lnk, MinX: minX.Value, MinY: minY, MaxX: maxTakenX, MaxY: maxY);
+                returnee[indx] = box;
+                lastY = frontY;
+                continue;
+            }
+            var hindY = lastY!.Value;
+            var nextMostY = lnk.Coordinate.Y + avgHalfDistY;
+            var (miniiY, maxiiY) = hindY > nextMostY ? (nextMostY, hindY) : (hindY, nextMostY);
+            var boxee = new ReachBox(Link: lnk, MinX: minX.Value, MinY: miniiY, MaxX: maxTakenX, MaxY: maxiiY);
+            returnee[indx] = boxee;
         }
-        /// <summary>
-        /// Returns no of relations added in the round just finished
-        /// </summary>
-        /// <returns></returns>
-        public int NextRound()
-        {
-            var returnee = _addedThisRound.Count;
-            _addedLastRound = _addedThisRound;
-            _addedThisRound = new List<XY>();
-            _roundNo += 1;
-            return returnee;
-        }
+        return returnee;
 
     }
 
