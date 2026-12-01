@@ -28,3 +28,25 @@
     stroke-width: 1px;
     margin: 0px;
 }
+
+g path {
+    fill: none;
+    stroke: rgba(255,15,15,0.5);
+    stroke-width: 5px;
+    stroke-dasharray: 2 2;
+}
+
+circle {
+    fill: none;
+    stroke: rgba(255,15,15,0.5);
+    stroke-width: 5px;
+    stroke-dasharray: 2 2;
+}
+
+
+.upload-screen-drawing-zoneXX {
+    fill: none;
+    stroke: rgba(255,15,15,0.5);
+    stroke-width: 5px;
+    stroke-dasharray: 2 2;
+}

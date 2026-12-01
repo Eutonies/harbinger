@@ -14,6 +14,7 @@ public partial class UploadScreenComponent
     private const int Width = 700;
     private const int NoOfMarginSpaces = 17;
     private static readonly string MarginSpaces = NoOfMarginSpaces.ToSpaces();
+    private MarginWriter Write = new MarginWriter(NoOfMarginSpaces);
 
     [CascadingParameter]
     public UploadSessionVmo Session { get; set; }
@@ -58,8 +59,35 @@ public partial class UploadScreenComponent
         }
         //sb.Append(" Z");
         return sb.ToString();
-
     }
+
+    private MarkupString DrawZones() => Strip
+        .Map(strip =>
+        {
+            var sb = new StringBuilder();
+            sb.Append("\n");
+            sb.AppendLine(Write["<g>"]);
+            foreach(var lnk in strip)
+            {
+                var fram = lnk.Frame;
+                Write.SetSpaces(NoOfMarginSpaces + 3);
+                sb.AppendLine(Write["<path class=\"upload-screen-drawing-zone\" d=\""]);
+                Write.SetSpaces(NoOfMarginSpaces + 6);
+                sb.AppendLine(Write[fram.TopLeft.ToMoveCommand()]);
+                sb.AppendLine(Write[fram.TopRight.ToLineCommand()]);
+                sb.AppendLine(Write[fram.BottomRight.ToLineCommand()]);
+                sb.AppendLine(Write[fram.BottomLeft.ToLineCommand()]);
+                sb.AppendLine(Write[fram.TopLeft.ToLineCommand()]);
+                sb.AppendLine(Write[$" Z\" uploadscreen><title>{fram.TopLeft} {fram.TopRight} {fram.BottomRight} {fram.BottomLeft}</title>"]);
+                Write.SetSpaces(NoOfMarginSpaces + 3);
+                sb.AppendLine(Write["</path>"]);
+                Write.SetSpaces(NoOfMarginSpaces);
+            }
+            sb.AppendLine(Write["</g>"]);
+
+            return sb.ToString();
+        }).OrElse("")
+        .Pipe(str => new MarkupString(str));
 
 
 

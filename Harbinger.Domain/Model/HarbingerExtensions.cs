@@ -52,7 +52,7 @@ public static class HarbingerExtensions
 
 
 
-    public static HarStripColLnk ToLink(this HarLEDCol led, int index) => new HarStripColLnk(led, index);
+    public static HarStripColLnk ToLink(this HarLEDCol led, int index, HarFram frame) => new HarStripColLnk(led, index, frame);
 
 
     extension(IExtremed ext)

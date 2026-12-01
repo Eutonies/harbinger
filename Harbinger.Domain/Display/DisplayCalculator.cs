@@ -251,44 +251,6 @@ public static class DisplayCalculator
             decimal.Max(width / othWidth, height / othHeight);
     }
 
-    private record CalculationPixel(XY Coordinate, HarStripLink Link, int Closeness, bool IsInnerCirkel, bool IsOuterCirkel)
-    {
-        public Option<HarColor> Color { get; set; } = Option.None<HarColor>();
-    }
-
-    private record CalculationPixelGroup(HarStripLink Link, IReadOnlyCollection<CalculationPixel> Pixels)
-    {
-
-        public HarStripColLnk ToColoredLink() => new HarbingerColoredStripLink(
-            LED: new HarLEDCol(Coordinate: Link.Coordinate, Color: Color.OrElse(Background)),
-            Index: Link.LEDIndex
-        );
-
-        private Option<HarColor>? _color;
-        public Option<HarColor> Color => _color ??= CalculateColor();
-
-        private Option<HarColor> CalculateColor()
-        {
-            var withColors = Pixels
-                .Where(_ => _.Color.HasValue)
-                .ToArray();
-            if (withColors.Empty())
-                return Option.None<HarColor>();
-            var maxCloseness = withColors.Max(_ => _.Closeness);
-            if (maxCloseness == 0)
-                return withColors.First().Color;
-            var withWeights = withColors
-                .Select(_ => (Color: _.Color.Get, Weight: ClosenessWeight(_.Closeness, maxCloseness)))
-                .ToArray();
-            var returnee = withWeights.AverageColorByWeight();
-            return Option.Some(returnee);
-        }
-
-        private static decimal ClosenessWeight(int closeness, int maxCloseness) => closeness == maxCloseness ? 
-            0.00291m : 
-            maxCloseness.ToDecimal()
-                .Pipe(maxClo => (maxClo - closeness.ToDecimal()) / maxClo);
-    }
 
     private record ScaleMatched(HarStrip Strip, HarIm Image);
     private record XYAdjusted(HarStrip UnadjustStrip, HarIm UnadjustedImage, Option<XY> AdjustmentVectorStrip, Option<XY> AdjustmentVectorImage)

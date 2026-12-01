@@ -53,7 +53,8 @@ public record ReachBox(HarStripLink Link, int MinX, int MinY, int MaxX, int MaxY
 
     public HarStripColLnk ToColorLink() => new HarStripColLnk(
         LED: new HarLEDCol(Coordinate: Link.Coordinate, Color: ToColor()),
-        Index: Link.LEDIndex
+        Index: Link.LEDIndex,
+        Frame: Ext.Frame()
         );
 
     public ReachBox With(int? minX = null, int? minY = null, int? maxX = null, int? maxY = null) => new ReachBox(
