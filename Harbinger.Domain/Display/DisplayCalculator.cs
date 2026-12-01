@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 
+using Harbinger.Domain.Debuggers;
 using Harbinger.Domain.Model;
 using Harbinger.Domain.Reach;
 using Harbinger.Domain.Util;
@@ -27,15 +29,28 @@ public static class DisplayCalculator
             .ThenBy(_ => _.MinY)
             .ToArray();
 
-        PrintImageAndStripFacts(adjustedStrip, image);
+        adjustedStrip.DebugPrintImageAndStripFacts(image);
 
+        DistributePixelsToReaches(adjustedImage, reaches);
+
+        var coloredLinks = reaches
+            .Select(_ => _.ToColorLink())
+            .ToArray();
+
+        var returnee = new HarStripCol(coloredLinks);
+        return returnee;
+
+    }
+
+    private static void FillPixelsInReaches(HarIm adjustedImage, ReachBox[] reaches)
+    {
         var lastFoundReach = Option.None<ReachBox>();
         var sortedImagePixels = adjustedImage
             .OrderBy(_ => _.Coordinate.X)
             .ThenBy(_ => _.Coordinate.Y);
         var pixelsCount = adjustedImage.Count().ToDecimal();
         var foundCount = 0;
-        pixit:foreach (var (imPix, indx) in adjustedImage.ZipWithIndex())
+    pixit: foreach (var (imPix, indx) in adjustedImage.ZipWithIndex())
         {
             foreach (var reused in lastFoundReach)
             {
@@ -52,7 +67,7 @@ public static class DisplayCalculator
                         .ToArray();
                     var reachCountAfter = reaches.Length;
                     var progress = indx.ToDecimal() / pixelsCount * 100m;
-                    if(reachCountAfter != reachCountBefore)
+                    if (reachCountAfter != reachCountBefore)
                         Console.WriteLine($"Dumped {reachCountBefore - reachCountAfter} reaches. Progress: {progress.ToString("N2")}%");
                 }
 
@@ -67,55 +82,40 @@ public static class DisplayCalculator
                     Console.WriteLine($"Found: {foundCount}");
             }
         }
-        var coloredLinks = reaches
-            .Select(_ => _.ToColorLink())
-            .ToArray();
-
-        var returnee = new HarStripCol(coloredLinks);
-        return returnee;
-
     }
 
-    private static void PrintImageAndStripFacts(HarStrip strip, HarIm image)
+    private static void DistributePixelsToReaches(HarIm adjustedImage, ReachBox[] reaches)
     {
-        var stripImplicitExt = strip.ExtremesFromContained();
-        var stripFrameExt = strip.Frame.Extremes();
-        var imageExt = image.ExtremesFromContained();
-        var (strImpLeftTop, strImpRightTop, strImpLeftBottom, strImpRightBottom) = stripImplicitExt
-            .Pipe(ext => (ext.TopLeft, ext.TopRight, ext.BottomLeft, ext.BottomRight));
-        var (strFramLeftTop, strFramRightTop, strFramLeftBottom, strFramRightBottom) = stripFrameExt
-            .Pipe(ext => (ext.TopLeft, ext.TopRight, ext.BottomLeft, ext.BottomRight));
-        var (imLeftTop, imRightTop, imLeftBottom, imRightBottom) = imageExt
-            .Pipe(ext => (ext.TopLeft, ext.TopRight, ext.BottomLeft, ext.BottomRight));
+        var sw = Stopwatch.StartNew();
+        var pixelMap = adjustedImage
+            .Pixels.ToDictionarySafe(_ => _.Coordinate.AsLong);
+        sw.Stop();
+        Console.WriteLine($"Creating pixel map took: {sw.Elapsed.TotalSeconds.ToString("N2")} seconds");
+        var secondsPerReach = new double[reaches.Length];
+        for(int indx = 0; indx < reaches.Length; indx++)
+        {
+            sw.Restart();
+            var reach = reaches[indx];
+            for(int y = reach.MinY; y <= reach.MaxY; y++)
+            {
+                for (int x = reach.MinX; x <= reach.MaxX; x++)
+                {
+                    var xy = new XY(x, y);
+                    if (pixelMap.TryGetValue(xy.AsLong, out var pix))
+                        reach.Add(pix.Coordinate, pix.Color);
 
+                }
 
+            }
+            sw.Stop();
+            secondsPerReach[indx] = sw.Elapsed.TotalSeconds;
+        }
 
-        Console.WriteLine($"Strip extremes by contained: {strImpLeftTop} ------- {strImpRightTop}");
-        Console.WriteLine($"                                  |                                   |       ");
-        Console.WriteLine($"                             {strImpLeftBottom} ------- {strImpRightBottom}");
-
-        Console.WriteLine($"Strip extremes by frame:      {strFramLeftTop} ------- {strFramRightTop}");
-        Console.WriteLine($"                                  |                                   |       ");
-        Console.WriteLine($"                             {strFramLeftBottom} ------- {strFramRightBottom}");
-
-        Console.WriteLine($"Image extremes:              {imLeftTop} ------- {imRightTop}");
-        Console.WriteLine($"                                  |                                   |       ");
-        Console.WriteLine($"                             {imLeftBottom} ------- {imRightBottom}");
-
-
-        var (impWidth, impHeight) = stripImplicitExt.Pipe(ext => (ext.WidthByExtremes, ext.HeightByExtremes));
-        var (framWidth, framHeight) = stripFrameExt.Pipe(ext => (ext.WidthByExtremes, ext.HeightByExtremes));
-        var (imWidth, imHeight) = imageExt.Pipe(ext => (ext.WidthByExtremes, ext.HeightByExtremes));
-        Console.WriteLine($"Extremes measurements:");
-        Console.WriteLine($"  Strip by implicit: width: {impWidth}, height: {impHeight}, area: {impWidth * impHeight}");
-        Console.WriteLine($"  Strip by frame:    width: {framWidth}, height: {framHeight}, area: {framWidth * framHeight}");
-        Console.WriteLine($"  Image:             width: {imWidth}, height: {imHeight}, area: {imWidth * imHeight}");
-
-
-        var tessum = "";
-
-
+        var (minPerReach, avgPerReach, maxPerReach) = secondsPerReach
+            .Pipe(arr => (arr.Min(), arr.Average(), arr.Max()));
+        Console.WriteLine($"Time to distribute pixes to reaches per round: min: {minPerReach.ToString("N2)")}, avg: {avgPerReach.ToString("N2")}, max: {maxPerReach.ToString("N2")}");
     }
+
 
 
     private static XYAdjusted ShiftStripToCenter(this HarStrip strip, HarIm image, Dimensions dims)

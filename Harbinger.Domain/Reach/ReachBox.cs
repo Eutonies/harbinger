@@ -66,5 +66,29 @@ public record ReachBox(HarStripLink Link, int MinX, int MinY, int MaxX, int MaxY
 
        );
 
+    private const int ToStringIndentLength = 6;
+    private static readonly string ToStringIndent = ToStringIndentLength.ToSpaces();
+    private const int ToStringTopBottomLength = 8;
+    private static readonly string ToStringCenterSpaces = ToStringTopBottomLength.ToSpaces();
+
+    private static readonly string ToStringTopBottomLine = $"{ToStringTopBottomLength.Repeat("-")}";
+    public override string ToString()
+    {
+        var frame = Ext.Frame();
+        var sb = new StringBuilder();
+        sb.Append($"Reach Box XYExt: tl({frame.TopLeft}), tr({frame.TopRight}), bl({frame.BottomLeft}), br({frame.BottomRight})\n");
+        sb.Append($"  input:              MinX:{MinX}, MinY: {MinY}, MaxX: {MaxX}, MaxY: {MaxY}\n");
+        sb.Append($"  XYExt:              MinX:{Ext.MinX}, MinY: {Ext.MinY}, MaxX: {Ext.MaxX}, MaxY: {Ext.MaxY}\n");
+        sb.Append($"{(ToStringIndentLength + ToStringTopBottomLength / 2 - 1).ToSpaces()} {MinY} {(ToStringTopBottomLength / 2).ToSpaces()}   \n");
+        sb.Append($"{ToStringIndent} {ToStringTopBottomLine}   \n");
+        sb.Append($"{ToStringIndent}| {ToStringCenterSpaces} |  \n");
+        sb.Append($"{(ToStringIndentLength - MinX.ToString().Length).ToSpaces()}{MinX}| {ToStringCenterSpaces} | {MaxX}\n");
+        sb.Append($"{ToStringIndent}| {ToStringCenterSpaces} |  \n");
+        sb.Append($"{ToStringIndent} {ToStringTopBottomLine}   \n");
+        sb.Append($"{(ToStringIndentLength + ToStringTopBottomLength / 2 - 1).ToSpaces()} {MaxY} {(ToStringTopBottomLength / 2).ToSpaces()}   \n");
+        return sb.ToString();
+    }
+
+
 
 }

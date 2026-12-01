@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
+using Harbinger.Domain.Debuggers;
 using Harbinger.Domain.Model;
 using Harbinger.Domain.Util;
 
@@ -35,17 +36,22 @@ public static class ReachCalculator
         colResultHolder.NormalizeYValuesBeforeTurns();
 
         var turnResultHolder = new ReachBox[turns.Length];
+        var wrongoTurnos = new List<int>();
         int? minTurnX = null;
         for(var indx = 0; indx < turns.Length; indx++)
         {
-            turnResultHolder[indx] = turns.CalculateTurn(
+            var turn = turns.CalculateTurn(
                 turnIndx: indx,
                 lastCol: colResultHolder[indx],
                 frame: frameByCoordinates,
                 out int maxXTaken,
                 minX: minTurnX);
+            turnResultHolder[indx] = turn;
             minTurnX = maxXTaken + 1;
+            if (!turn.DebugValidateSideUniformity())
+                wrongoTurnos.Add(indx);
         }
+        Console.WriteLine($"Wrongo indexes in turn calculations: {wrongoTurnos.Select(_ => _.ToString()).MakeString(",")}");
         var allBoxes = colResultHolder
             .SelectMany(_ => _)
             .Concat(turnResultHolder)
@@ -100,12 +106,14 @@ public static class ReachCalculator
 
     private static void NormalizeYValuesBeforeTurns(this ReachBox[][] cols)
     {
-        for(var colIndx = 1; colIndx < cols.Length; colIndx++)
+        var (wrongoYincLast, wrongoYincBegin, wrongoYdecLast, wrongoYdecBegin) = Tuples.InitTuple4(() => 0);
+        for (var colIndx = 1; colIndx < cols.Length; colIndx++)
         {
             var col = cols[colIndx];
             var (firstBox, lastBox) = (col.First(), col.Last());
             var yIncreases = lastBox.MinY > firstBox.MinY;
             var lastCol = cols[colIndx - 1];
+
 
             var endLast = lastCol.Last();
             var beginThis = col.First();
@@ -113,19 +121,41 @@ public static class ReachCalculator
             {
                 var minOfMinYs = int.Min(endLast.MinY, beginThis.MinY);
                 if (endLast.MinY != minOfMinYs)
-                    lastCol[lastCol.Length - 1] = endLast.With(minY: minOfMinYs);
+                {
+                    var changed = endLast.With(minY: minOfMinYs);
+                    lastCol[^1] = changed;
+                    if (!changed.DebugValidateSideUniformity())
+                        wrongoYincLast += 1;
+                }
                 if (beginThis.MinY != minOfMinYs)
-                    col[0] = beginThis.With(minY: minOfMinYs);
+                {
+                    var changed = beginThis.With(minY: minOfMinYs);
+                    col[0] = changed;
+                    if (!changed.DebugValidateSideUniformity())
+                        wrongoYincBegin += 1;
+
+                }
             }
             else
             {
                 var maxOfMaxYs = int.Max(endLast.MaxY, beginThis.MaxY);
                 if (endLast.MaxY != maxOfMaxYs)
-                    lastCol[lastCol.Length - 1] = endLast.With(maxY: maxOfMaxYs);
+                {
+                    var changed = endLast.With(maxY: maxOfMaxYs);
+                    lastCol[^1] = changed;
+                    if (!changed.DebugValidateSideUniformity())
+                        wrongoYdecLast += 1;
+                }
                 if (beginThis.MaxY != maxOfMaxYs)
+                {
+                    var changed = beginThis.With(maxY: maxOfMaxYs);
                     col[0] = beginThis.With(maxY: maxOfMaxYs);
+                    if (!changed.DebugValidateSideUniformity())
+                        wrongoYdecBegin += 1;
+                }
             }
         }
+        Console.WriteLine($"Normalizing before turns - wrongos: y increase last/begin: {wrongoYincLast}/{wrongoYincBegin}, y decrease last/begin: {wrongoYdecLast}/{wrongoYdecBegin} ");
     }
 
 
@@ -157,39 +187,48 @@ public static class ReachCalculator
         var returnee = new ReachBox[col.Length];
 
         int? lastY = null;
-        for(var indx = 0; indx < col.Length; indx++)
+        var boxesBeWrongo = 0;
+        var lastOnesBeWrong = 0;
+colloop: for (var indx = 0; indx < col.Length; indx++)
         {
             var (startY, endY) = (col.First(), col.Last())
                 .Map(_ => _.Coordinate.Y);
             var yIncreases = endY > startY;
-
+            var oneForward = yIncreases ? 1 : -1;
             var lnk = col[indx];
             var nextOpt = Option.From(indx + 1)
                 .Where(_ => _ < col.Length)
                 .Map(_ => col[_]);
-            foreach(var next in nextOpt)
+            foreach (var next in nextOpt)
             {
                 var distanceToNext = next.Coordinate.Y - lnk.Coordinate.Y;
                 var halfDistance = distanceToNext.DivideByWithDecimals(2);
                 var frontY = lnk.Coordinate.Y + halfDistance;
                 var hindmostY = Option.FromVal(lastY)
-                 .MapVal(lasY => lasY + (yIncreases ? 1 : -1))
+                 .MapVal(lasY => lasY + oneForward)
                  .OrElse(lnk.Coordinate.Y - halfDistance);
                 var (minY, maxY) = frontY > hindmostY ? (hindmostY, frontY) : (frontY, hindmostY);
                 var box = new ReachBox(Link: lnk, MinX: minX.Value, MinY: minY, MaxX: maxTakenX, MaxY: maxY);
+                if (!box.DebugValidateSideUniformity())
+                    boxesBeWrongo += 1;
                 returnee[indx] = box;
                 lastY = frontY;
-                continue;
+                continue colloop;
             }
-            var hindY = lastY!.Value;
+            var hindY = lastY!.Value + oneForward;
             var nextMostY = lnk.Coordinate.Y + avgHalfDistY;
             var (miniiY, maxiiY) = hindY > nextMostY ? (nextMostY, hindY) : (hindY, nextMostY);
             var boxee = new ReachBox(Link: lnk, MinX: minX.Value, MinY: miniiY, MaxX: maxTakenX, MaxY: maxiiY);
+            if (!boxee.DebugValidateSideUniformity())
+                lastOnesBeWrong += 1;
             returnee[indx] = boxee;
         }
+        Console.WriteLine($"{nameof(CalculateColumn)}[{colIndx}] boxes be wrongo: {boxesBeWrongo}, last ones be wrongo: {lastOnesBeWrong}");
         return returnee;
 
     }
+
+
 
 
 }

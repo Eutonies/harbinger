@@ -59,7 +59,7 @@ public static class HarbingerExtensions
     {
         public XY TopLeft => new XY(X: ext.MinX, Y: ext.MinY);
         public XY TopRight => new XY(X: ext.MaxX, Y: ext.MinY);
-        public XY BottomLeft => new XY(X: ext.MinX, Y: ext.MaxX);
+        public XY BottomLeft => new XY(X: ext.MinX, Y: ext.MaxY);
         public XY BottomRight => new XY(X: ext.MaxX, Y: ext.MaxY);
     }
 }

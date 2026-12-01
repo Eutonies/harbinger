@@ -1,4 +1,6 @@
-﻿namespace Harbinger.UI.Util;
+﻿using Harbinger.Domain.Util;
+
+namespace Harbinger.UI.Util;
 
 public record MarginWriter
 {
