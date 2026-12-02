@@ -31,7 +31,7 @@ public record HarbingerColoredStrip(IReadOnlyCollection<HarStripColLnk> LEDs) : 
 
 }
 
-public record HarbingerColoredStripLink(HarLEDCol LED, int Index, HarFram Frame) : IPlaceable
+public record HarbingerColoredStripLink(HarLEDCol LED, int Index, HarFram Frame, int ColumnIndex, bool IsTurn) : IPlaceable
 {
     public XY Coordinate => LED.Coordinate;
 }

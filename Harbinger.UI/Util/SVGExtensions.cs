@@ -25,5 +25,7 @@ public static class SVGExtensions
     public static string ToCircle(this IPlaceable pl, HarColor col, int radius) => 
         pl.Coordinate.ToCircle(col, radius: radius);
 
+    public static string ToRGBString(this HarColor col) => $"rgba({col.Red},{col.Green},{col.Blue},{col.Alpha})";
+
 
 }

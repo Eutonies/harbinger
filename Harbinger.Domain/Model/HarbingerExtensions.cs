@@ -52,7 +52,6 @@ public static class HarbingerExtensions
 
 
 
-    public static HarStripColLnk ToLink(this HarLEDCol led, int index, HarFram frame) => new HarStripColLnk(led, index, frame);
 
 
     extension(IExtremed ext)
@@ -61,5 +60,9 @@ public static class HarbingerExtensions
         public XY TopRight => new XY(X: ext.MaxX, Y: ext.MinY);
         public XY BottomLeft => new XY(X: ext.MinX, Y: ext.MaxY);
         public XY BottomRight => new XY(X: ext.MaxX, Y: ext.MaxY);
+        public XY[] AllCorners => [ext.TopLeft, ext.TopRight, ext.BottomLeft, ext.BottomRight];
     }
+
+
+
 }

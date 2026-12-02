@@ -35,7 +35,7 @@ public partial class UploadScreenComponent
         
         foreach(var lnk in strip)
         {
-            var circleCommand = lnk.ToCircle(lnk.LED.Color, radius: 3);
+            var circleCommand = lnk.ToCircle(lnk.LED.Color, radius: 13);
             sb.AppendLine($"{MarginSpaces}{circleCommand}");
         }
         return new MarkupString(sb.ToString());
@@ -71,7 +71,7 @@ public partial class UploadScreenComponent
             {
                 var fram = lnk.Frame;
                 Write.SetSpaces(NoOfMarginSpaces + 3);
-                sb.AppendLine(Write["<path class=\"upload-screen-drawing-zone\" d=\""]);
+                sb.AppendLine(Write[$"<path class=\"upload-screen-drawing-zone\" fill=\"{lnk.LED.Color.ToRGBString()}\" d=\""]);
                 Write.SetSpaces(NoOfMarginSpaces + 6);
                 sb.AppendLine(Write[fram.TopLeft.ToMoveCommand()]);
                 sb.AppendLine(Write[fram.TopRight.ToLineCommand()]);

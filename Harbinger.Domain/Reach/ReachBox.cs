@@ -27,9 +27,19 @@ public record ReachBox(HarStripLink Link, int MinX, int MinY, int MaxX, int MaxY
     }.Select(_ => _.DistanceTo(Link.Coordinate))
      .Max();
 
+    private decimal? _halfMaxDistance;
+    private decimal HalfMaxDistance => _halfMaxDistance ??= MaxDistance / 2;
+    private decimal? _quaterMaxDistance;
+    private decimal QuaterMaxDistance => _quaterMaxDistance ??= MaxDistance / 4;
+
     public decimal Distance(XY xy) => Link.Coordinate.DistanceTo(xy);
 
-    public decimal ClosenessWeight(XY xy) => Distance(xy) / MaxDistance;
+    public decimal ClosenessWeight(XY xy) => Distance(xy) switch
+    {
+        decimal dec when dec <= QuaterMaxDistance => (MaxDistance - dec) / MaxDistance,
+        decimal dec when dec <= HalfMaxDistance => (MaxDistance - dec) / (MaxDistance ,
+        decimal dec => (MaxDistance - dec * 4) / MaxDistance
+    }; 
 
     public void Add(XY coordinate, HarColor color)
     {
@@ -54,7 +64,9 @@ public record ReachBox(HarStripLink Link, int MinX, int MinY, int MaxX, int MaxY
     public HarStripColLnk ToColorLink() => new HarStripColLnk(
         LED: new HarLEDCol(Coordinate: Link.Coordinate, Color: ToColor()),
         Index: Link.LEDIndex,
-        Frame: Ext.Frame()
+        Frame: Ext.Frame(),
+        ColumnIndex: Link.ColumnIndex,
+        IsTurn: Link is HarStripLinkTurn
         );
 
     public ReachBox With(int? minX = null, int? minY = null, int? maxX = null, int? maxY = null) => new ReachBox(

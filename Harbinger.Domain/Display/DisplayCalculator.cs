@@ -31,7 +31,9 @@ public static class DisplayCalculator
 
         adjustedStrip.DebugPrintImageAndStripFacts(image);
 
-        DistributePixelsToReaches(adjustedImage, reaches);
+        //DistributePixelsToReaches(adjustedImage, reaches);
+        var reachTable = new ReachTable(reaches);
+        reachTable.DistributeImagePixels(adjustedImage);
 
         var coloredLinks = reaches
             .Select(_ => _.ToColorLink())
@@ -41,54 +43,21 @@ public static class DisplayCalculator
         return returnee;
 
     }
-
-    private static void FillPixelsInReaches(HarIm adjustedImage, ReachBox[] reaches)
-    {
-        var lastFoundReach = Option.None<ReachBox>();
-        var sortedImagePixels = adjustedImage
-            .OrderBy(_ => _.Coordinate.X)
-            .ThenBy(_ => _.Coordinate.Y);
-        var pixelsCount = adjustedImage.Count().ToDecimal();
-        var foundCount = 0;
-    pixit: foreach (var (imPix, indx) in adjustedImage.ZipWithIndex())
-        {
-            foreach (var reused in lastFoundReach)
-            {
-                if (reused.ContainsCoordinate(imPix.Coordinate))
-                {
-                    reused.Add(imPix.Coordinate, imPix.Color);
-                    continue pixit;
-                }
-                if (reused.MaxX < imPix.Coordinate.X)
-                {
-                    var reachCountBefore = reaches.Length;
-                    reaches = reaches
-                        .Where(_ => _.MaxX > imPix.Coordinate.X)
-                        .ToArray();
-                    var reachCountAfter = reaches.Length;
-                    var progress = indx.ToDecimal() / pixelsCount * 100m;
-                    if (reachCountAfter != reachCountBefore)
-                        Console.WriteLine($"Dumped {reachCountBefore - reachCountAfter} reaches. Progress: {progress.ToString("N2")}%");
-                }
-
-            }
-            var relReach = reaches.FirstOption(_ => _.ContainsCoordinate(imPix.Coordinate));
-            foreach (var reach in relReach)
-            {
-                lastFoundReach = relReach;
-                reach.Add(imPix.Coordinate, imPix.Color);
-                foundCount += 1;
-                if (foundCount % 1000 == 0)
-                    Console.WriteLine($"Found: {foundCount}");
-            }
-        }
-    }
-
     private static void DistributePixelsToReaches(HarIm adjustedImage, ReachBox[] reaches)
     {
         var sw = Stopwatch.StartNew();
-        var pixelMap = adjustedImage
-            .Pixels.ToDictionarySafe(_ => _.Coordinate.AsLong);
+        var summi = 0L;
+        foreach(var pix in adjustedImage.Pixels)
+        {
+            summi += pix.Coordinate.X;
+        }
+        sw.Stop();
+        Console.WriteLine($"Iterating through picture took: {sw.Elapsed.TotalSeconds} seconds");
+        sw.Restart();
+        var pixelMap = adjustedImage.Pixels
+            .Select(_ => (Pixel: _, LongAs: _.Coordinate.AsLong))
+            .DistinctBy(_ => _.LongAs)
+            .ToDictionary(_ => _.LongAs, _ => _.Pixel);
         sw.Stop();
         Console.WriteLine($"Creating pixel map took: {sw.Elapsed.TotalSeconds.ToString("N2")} seconds");
         var secondsPerReach = new double[reaches.Length];
@@ -113,7 +82,7 @@ public static class DisplayCalculator
 
         var (minPerReach, avgPerReach, maxPerReach) = secondsPerReach
             .Pipe(arr => (arr.Min(), arr.Average(), arr.Max()));
-        Console.WriteLine($"Time to distribute pixes to reaches per round: min: {minPerReach.ToString("N2)")}, avg: {avgPerReach.ToString("N2")}, max: {maxPerReach.ToString("N2")}");
+        Console.WriteLine($"Time to distribute pixes to reaches per round: min: {minPerReach.ToString("N2")}, avg: {avgPerReach.ToString("N2")}, max: {maxPerReach.ToString("N2")}");
     }
 
 

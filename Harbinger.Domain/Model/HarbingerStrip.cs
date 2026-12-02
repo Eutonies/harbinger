@@ -64,7 +64,7 @@ public record HarbingerStrip(HarFram Frame, IReadOnlyCollection<HarbingerStripLi
 
 
 
-public closed record HarbingerStripLink(HarbingerLED LED, int LEDIndex) : IPlaceable
+public closed record HarbingerStripLink(HarbingerLED LED, int LEDIndex, int ColumnIndex) : IPlaceable
 {
     public XY Coordinate => LED.Coordinate;
 
@@ -83,9 +83,12 @@ public closed record HarbingerStripLink(HarbingerLED LED, int LEDIndex) : IPlace
         HarStripLinkTurn turn => new HarStripLinkTurn(LED: led, LEDIndex: turn.LEDIndex, TurnIndex: turn.TurnIndex)
     };
 
+
 }
 
-public record HarbingerStripVerticalLink(HarbingerLED LED, int LEDIndex, int ColumnIndex) : HarbingerStripLink(LED, LEDIndex: LEDIndex);
+public record HarbingerStripVerticalLink(HarbingerLED LED, int LEDIndex, int ColumnIndex) : HarbingerStripLink(LED, LEDIndex: LEDIndex, ColumnIndex: ColumnIndex);
 
-public record HarbingerStripTurnLink(HarbingerLED LED, int LEDIndex, int TurnIndex) : HarbingerStripLink(LED, LEDIndex);
+public record HarbingerStripTurnLink(HarbingerLED LED, int LEDIndex, int TurnIndex) : HarbingerStripLink(LED, LEDIndex, ColumnIndex: TurnIndex)
+{
+}
 
