@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Text;
 
 using Harbinger.Domain.Model;
@@ -10,12 +11,6 @@ namespace Harbinger.Domain.Reach;
 public record ReachBox(HarStripLink Link, int MinX, int MinY, int MaxX, int MaxY) : IExtremed
 {
     private static readonly HarColor Transparent = new HarColor(0, 0, 0, 0);
-    private decimal Red = 0m;
-    private decimal Green = 0m;
-    private decimal Blue = 0m;
-    private decimal Alpha = 0m;
-
-    private int _count = 0;
 
     private XYExt? _ext;
     private XYExt Ext => _ext ??= this.Extremes();
@@ -37,29 +32,59 @@ public record ReachBox(HarStripLink Link, int MinX, int MinY, int MaxX, int MaxY
     public decimal ClosenessWeight(XY xy) => Distance(xy) switch
     {
         decimal dec when dec <= QuaterMaxDistance => (MaxDistance - dec) / MaxDistance,
-        decimal dec when dec <= HalfMaxDistance => (MaxDistance - dec) / (MaxDistance ,
-        decimal dec => (MaxDistance - dec * 4) / MaxDistance
+        decimal dec when dec <= HalfMaxDistance => (MaxDistance - dec) / (MaxDistance * 2) ,
+        decimal dec => (MaxDistance - dec) / (MaxDistance * 4)
     }; 
+
+    private readonly Dictionary<HarColor, VoteData> _voting = new Dictionary<HarbingerColor, VoteData>();
+
 
     public void Add(XY coordinate, HarColor color)
     {
         var weight = ClosenessWeight(coordinate);
-        Red += (weight * color.Red);
-        Green += (weight * color.Green);
-        Blue += (weight * color.Blue);
-        Alpha += (weight * color.Alpha);
-        _count += 1;
+        if (!_voting.TryGetValue(color, out var votes))
+            _voting[color] = votes = new VoteData();
+        votes[1] = weight;
     }
 
-    public HarColor ToColor() => Option.Some(_count)
-        .Where(_ => _ > 0)
-        .MapVal(_ => _.ToDecimal())
-        .Map( cnt => new HarColor(
-            Red: (ushort) (Red / cnt).ToUInt(),
-            Green: (ushort)(Green / cnt).ToUInt(),
-            Blue: (ushort)(Blue / cnt).ToUInt(),
-            Alpha: (ushort)(Alpha / cnt).ToUInt()
-        )).OrElse(Transparent);
+    private record VoteData
+    {
+        public int Count { get; set; }
+        public decimal Weight { get; set; }
+        public decimal this[int count]
+        {
+            set
+            {
+                Weight += value;
+                Count += count;
+            }
+        }
+    }
+
+    private HarColor CompileColor()
+    {
+        if (_voting.Empty())
+            return Transparent;
+        var byVotes = _voting
+            .Select(_ => (Color: _.Key, Votes: _.Value))
+            .OrderByDescending(_ => _.Votes.Count)
+            .ThenByDescending(_ => _.Votes.Weight);
+        var totalVotes = byVotes.Sum(_ => _.Votes.Count);
+        var returnee = Transparent;
+        foreach(var carCldr in byVotes.ToCarCldr())
+        {
+            var (winner, rest) = carCldr;
+            returnee = winner.Color; 
+            foreach (var res in rest)
+                returnee = returnee + (res.Color * (res.Votes.Weight / totalVotes.ToDecimal()));
+        }
+        _voting.Clear();
+        return returnee;
+
+    }
+
+    private HarColor? _color;
+    public HarColor ToColor() => _color ??= CompileColor();
 
     public HarStripColLnk ToColorLink() => new HarStripColLnk(
         LED: new HarLEDCol(Coordinate: Link.Coordinate, Color: ToColor()),

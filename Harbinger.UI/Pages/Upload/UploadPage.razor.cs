@@ -13,7 +13,7 @@ public partial class UploadPage
 
     protected override async Task OnParametersSetAsync()
     {
-        var imageData = File.ReadAllBytes("c:/temp2/scuttlebutts/scutbut1.png");
+        var imageData = File.ReadAllBytes("c:/temp2/scuttlebutts/scutbut1.svg");
         Session.UpdateImageData(imageData);
         await Session.ReadFrameDataAndUpdate();
     }

@@ -16,11 +16,49 @@ public record HarbingerColor(ushort Red, ushort Green, ushort Blue, ushort Alpha
 
     public override string ToString() => $"rgb({Red}, {Green}, {Blue}, {Alpha})";
 
+    public virtual bool Equals(HarColor? oth) => oth?.Pipe(o => o.Red == Red && o.Green == Green && o.Blue == Blue) ?? false;
+    public override int GetHashCode()
+    {
+        var returnee = (Red.GetHashCode() << 2) ^ (Green.GetHashCode() << 4) ^ (Blue.GetHashCode() << 5) ^ (Alpha.GetHashCode() << 6);
+        return returnee;
+    }
 
-    public static HarbingerColor operator |(HarbingerColor fst, HarbingerColor snd) => new HarbingerColor(Red: fst.Red.Avg(snd.Red), Green: fst.Green.Avg(snd.Green), Blue: fst.Blue.Avg(snd.Blue), Alpha: fst.Alpha.Avg(snd.Alpha));
+
+    public static HarColor operator |(HarColor fst, HarColor snd) => new HarColor(Red: fst.Red.Avg(snd.Red), Green: fst.Green.Avg(snd.Green), Blue: fst.Blue.Avg(snd.Blue), Alpha: fst.Alpha.Avg(snd.Alpha));
+    public static HarColor operator -(HarColor fst, HarColor snd) => fst.With(snd, Subtract);
+    public static HarColor operator +(HarColor fst, HarColor snd) => fst.With(snd, (f,s) => f + s);
+
+    public static HarColor operator *(HarbingerColor col, decimal dec) => col.With(map: i => i.MultiplyAndConvert(dec));
+
+    public static HarColor operator /(HarColor col, decimal dec) => col.With(map: i => (i.ToDecimal() * dec).ToUShort());
 
 
+    private static int Subtract(ushort fst, ushort snd) => (fst - snd) switch
+    {
+        int und when und < 0 => -und,
+        int oth => oth
+    };
 
+    public HarColor With(Func<ushort, ushort> map) => new HarColor(
+        Red: Contain(map(Red)),
+        Green: Contain(map(Green)),
+        Blue: Contain(map(Blue)),
+        Alpha: Contain(map(Alpha))
+        );
+
+    public HarColor With(HarColor oth, Func<ushort, ushort, int> map) => new HarColor(
+        Red: Contain(map(Red, oth.Red)),
+        Green: Contain(map(Green, oth.Green)),
+        Blue: Contain(map(Blue, oth.Blue)),
+        Alpha: Contain(map(Alpha, oth.Alpha))
+        );
+
+    private static ushort Contain(int i) => i switch
+    {
+        < 0 => 0,
+        > 255 => 255,
+        _ => (ushort)i
+    };
 
 }
 

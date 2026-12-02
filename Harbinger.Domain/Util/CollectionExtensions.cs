@@ -419,4 +419,12 @@ public static partial class CollectionExtensions
         opt.Map(othCol => coll.Concat(othCol)).OrElse(coll).ToReadOnly();
 
 
+    public static Option<CarCldr<T>> ToCarCldr<T>(this IEnumerable<T> inp) => inp.Empty() ?
+        Option.None<CarCldr<T>>() :
+        inp.Pipe(ents => new CarCldr<T>(Car: ents.First(), Cldr: ents.Skip(1).ToArray()))
+           .Pipe(Option.Some);
+
+
 }
+
+public record CarCldr<T>(T Car, T[] Cldr);

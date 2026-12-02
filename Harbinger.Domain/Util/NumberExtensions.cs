@@ -12,6 +12,7 @@ public static class NumberExtensions
         public int ToInt() => Convert.ToInt32(Math.Round(dec));
         public uint ToUInt() => Convert.ToUInt32(Math.Round(dec));
         public double ToDouble() => Convert.ToDouble(dec);
+        public ushort ToUShort() => Convert.ToUInt16(dec);
 
         public decimal Sqrt() => dec.ToDouble().Sqrt().ToDecimal();
 
@@ -57,6 +58,18 @@ public static class NumberExtensions
         public uint Pow2() => i * i;
 
     }
+
+    extension(ushort i)
+    {
+        public decimal ToDecimal() => i;
+
+        public ushort DivideByWithDecimals(ushort other) => (i.ToDecimal() / (other.ToDecimal())).ToUShort();
+
+        public ushort MultiplyAndConvert(decimal other) => (i.ToDecimal() * other).ToUShort();
+        public ushort Pow2() => Convert.ToUInt16(i * i);
+
+    }
+
 
 
     extension<T>(IEnumerable<T> inp)
