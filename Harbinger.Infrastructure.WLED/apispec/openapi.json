@@ -1,0 +1,5875 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "WLED JSON API",
+    "version": "0.15.0",
+    "description": "JSON API for controlling WLED LED controllers.\nThis API allows you to control LED effects, colors, and device settings.\n\n# Introduction\nWLED is a fast and feature-rich implementation of an ESP8266/ESP32 webserver to control NeoPixel (WS2812B, WS2811, SK6812) LEDs or also SPI based chipsets like the WS2801 and APA102.\n\n# Authentication\nBasic authentication can be enabled in WLED settings. When enabled, all API endpoints require basic auth.\n",
+    "termsOfService": "https://github.com/Aircoookie/WLED/blob/master/LICENSE",
+    "contact": {
+      "name": "WLED Project",
+      "url": "https://github.com/Aircoookie/WLED"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    },
+    "x-logo": {
+      "url": "https://raw.githubusercontent.com/Aircoookie/WLED/master/images/wled_logo_akemi.png",
+      "altText": "WLED Logo"
+    }
+  },
+  "externalDocs": {
+    "description": "WLED Wiki and Documentation",
+    "url": "https://kno.wled.ge/"
+  },
+  "servers": [
+    {
+      "url": "http://wled.local",
+      "description": "Local WLED device (mDNS)"
+    },
+    {
+      "url": "http://{ip}",
+      "description": "WLED device by IP address",
+      "variables": {
+        "ip": {
+          "default": "192.168.1.4",
+          "description": "IP address of your WLED device"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "State Management",
+      "description": "LED state control (brightness, effects, segments)"
+    },
+    {
+      "name": "Configuration Management",
+      "description": "Device configuration and settings"
+    },
+    {
+      "name": "Device Information",
+      "description": "Device information and capabilities"
+    },
+    {
+      "name": "Effects and Palettes",
+      "description": "LED effects and color palette management"
+    },
+    {
+      "name": "Network",
+      "description": "Network discovery and configuration",
+      "externalDocs": {
+        "description": "Network Features Documentation",
+        "url": "./docs/network_features.md"
+      }
+    },
+    {
+      "name": "Live Data",
+      "description": "Real-time LED control (experimental)",
+      "externalDocs": {
+        "description": "Live Data Documentation",
+        "url": "./docs/live_data.md"
+      }
+    }
+  ],
+  "paths": {
+    "/json": {
+      "get": {
+        "tags": [
+          "State Management",
+          "Device Information",
+          "Effects and Palettes"
+        ],
+        "summary": "Get complete WLED API data",
+        "description": "Retrieve all essential WLED device information in a single comprehensive request. This is the most complete endpoint, containing device state, information, available effects, and palette names all in one response.\n**This endpoint is ideal for:** - Initial application setup and discovery - Getting a complete snapshot of device capabilities - Reducing the number of API calls needed for full device status\n**Response contains:** - `state`: Complete current device state (same as /json/state) - `info`: Complete device information (same as /json/info)   - `effects`: Array of effect names (same as /json/eff) - `palettes`: Array of palette names (same as /json/pal)\n**Note**: For detailed palette color data, use `/json/palx`. For effect metadata, use `/json/fxda`. This endpoint provides names and basic information only.\n",
+        "operationId": "getCompleteApi",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Complete API data retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompleteApiResponse"
+                },
+                "examples": {
+                  "complete_response": {
+                    "summary": "Complete WLED API response",
+                    "value": {
+                      "state": {
+                        "on": true,
+                        "bri": 128,
+                        "transition": 7,
+                        "ps": -1,
+                        "pl": -1,
+                        "mainseg": 0,
+                        "seg": [
+                          {
+                            "id": 0,
+                            "start": 0,
+                            "stop": 30,
+                            "len": 30,
+                            "on": true,
+                            "bri": 255,
+                            "col": [
+                              [
+                                255,
+                                160,
+                                0
+                              ],
+                              [
+                                0,
+                                0,
+                                0
+                              ],
+                              [
+                                0,
+                                0,
+                                0
+                              ]
+                            ],
+                            "fx": 0,
+                            "sx": 128,
+                            "ix": 128,
+                            "pal": 0,
+                            "sel": true,
+                            "rev": false,
+                            "mi": false
+                          }
+                        ],
+                        "nl": {
+                          "on": false,
+                          "dur": 60,
+                          "mode": 1,
+                          "tbri": 5,
+                          "rem": -1
+                        },
+                        "udpn": {
+                          "send": false,
+                          "recv": true,
+                          "sgrp": 1,
+                          "rgrp": 1
+                        }
+                      },
+                      "info": {
+                        "ver": "0.14.0",
+                        "vid": 2310130,
+                        "leds": {
+                          "count": 30,
+                          "pwr": 0,
+                          "fps": 42,
+                          "maxpwr": 0,
+                          "maxseg": 32,
+                          "lc": 1
+                        },
+                        "name": "WLED",
+                        "udpport": 21324,
+                        "live": false,
+                        "liveseg": -1,
+                        "fxcount": 187,
+                        "palcount": 71,
+                        "wifi": {
+                          "bssid": "FC:EC:DA:A4:C4:77",
+                          "rssi": -60,
+                          "signal": 80,
+                          "channel": 1
+                        },
+                        "fs": {
+                          "u": 12,
+                          "t": 983,
+                          "pmt": 0
+                        },
+                        "ndc": 0,
+                        "arch": "esp32",
+                        "core": "v3.3.6-16-gcc5440f6a2",
+                        "freeheap": 200300,
+                        "uptime": 6,
+                        "time": "1970-1-1, 00:00:06",
+                        "opt": 79,
+                        "brand": "WLED",
+                        "product": "FOSS",
+                        "mac": "a842e38d9828",
+                        "ip": "192.168.1.40"
+                      },
+                      "effects": [
+                        "Solid",
+                        "Blink",
+                        "Breathe",
+                        "Wipe",
+                        "Wipe Random",
+                        "Random Colors",
+                        "Sweep",
+                        "Dynamic",
+                        "Colorloop",
+                        "Rainbow"
+                      ],
+                      "palettes": [
+                        "Default",
+                        "* Random Cycle",
+                        "* Color 1",
+                        "* Colors 1&2",
+                        "* Color Gradient",
+                        "Party",
+                        "Cloud",
+                        "Lava",
+                        "Ocean",
+                        "Forest"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "curl",
+            "source": "curl --request GET \\\n  --url http://{host}/json "
+          }
+        ]
+      }
+    },
+    "/json/state": {
+      "get": {
+        "tags": [
+          "State Management"
+        ],
+        "summary": "Get current device state",
+        "description": "Retrieve the current state of the WLED device including brightness, colors, effects, segments, and all other state properties.\n",
+        "operationId": "getState",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Current device state retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateResponse"
+                },
+                "examples": {
+                  "basic_state": {
+                    "summary": "Basic device state",
+                    "value": {
+                      "on": true,
+                      "bri": 128,
+                      "transition": 7,
+                      "ps": -1,
+                      "pl": -1,
+                      "mainseg": 0,
+                      "seg": [
+                        {
+                          "id": 0,
+                          "start": 0,
+                          "stop": 30,
+                          "on": true,
+                          "bri": 255,
+                          "col": [
+                            [
+                              255,
+                              160,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              0
+                            ]
+                          ],
+                          "fx": 0,
+                          "sx": 128,
+                          "ix": 128,
+                          "pal": 0
+                        }
+                      ]
+                    }
+                  },
+                  "multi_segment": {
+                    "summary": "Multi-segment configuration",
+                    "value": {
+                      "on": true,
+                      "bri": 200,
+                      "mainseg": 0,
+                      "seg": [
+                        {
+                          "id": 0,
+                          "start": 0,
+                          "stop": 15,
+                          "on": true,
+                          "col": [
+                            [
+                              255,
+                              0,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              0
+                            ]
+                          ],
+                          "fx": 1
+                        },
+                        {
+                          "id": 1,
+                          "start": 15,
+                          "stop": 30,
+                          "on": true,
+                          "col": [
+                            [
+                              0,
+                              255,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              0
+                            ]
+                          ],
+                          "fx": 2
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "State Management"
+        ],
+        "summary": "Update device state",
+        "description": "Update the WLED device state. All properties are optional - only include the properties you want to change. The device will respond with the updated state if the 'v' parameter is set to true.\n",
+        "operationId": "updateState",
+        "security": [],
+        "requestBody": {
+          "description": "State properties to update",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StateRequest"
+              },
+              "examples": {
+                "turn_on": {
+                  "summary": "Turn device on",
+                  "value": {
+                    "on": true
+                  }
+                },
+                "set_brightness": {
+                  "summary": "Set brightness",
+                  "value": {
+                    "on": true,
+                    "bri": 128,
+                    "transition": 10
+                  }
+                },
+                "change_color": {
+                  "summary": "Change segment color",
+                  "value": {
+                    "seg": [
+                      {
+                        "id": 0,
+                        "col": [
+                          [
+                            255,
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0,
+                            0
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "apply_preset": {
+                  "summary": "Apply preset",
+                  "value": {
+                    "ps": 1,
+                    "v": true
+                  }
+                },
+                "save_preset": {
+                  "summary": "Save to preset",
+                  "value": {
+                    "psave": 5
+                  }
+                },
+                "nightlight": {
+                  "summary": "Enable nightlight",
+                  "value": {
+                    "nl": {
+                      "on": true,
+                      "dur": 60,
+                      "mode": 1,
+                      "tbri": 5
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Device state updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateResponse"
+                },
+                "examples": {
+                  "full_state_response": {
+                    "summary": "Full state when 'v' parameter is true",
+                    "value": {
+                      "on": true,
+                      "bri": 128,
+                      "transition": 7,
+                      "ps": 1,
+                      "pl": -1,
+                      "mainseg": 0,
+                      "seg": [
+                        {
+                          "id": 0,
+                          "start": 0,
+                          "stop": 30,
+                          "on": true,
+                          "bri": 255,
+                          "col": [
+                            [
+                              255,
+                              0,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              0
+                            ]
+                          ],
+                          "fx": 0,
+                          "sx": 128,
+                          "ix": 128,
+                          "pal": 0
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/json/si": {
+      "get": {
+        "tags": [
+          "State Management",
+          "Device Information"
+        ],
+        "summary": "Get combined device state and info",
+        "description": "Retrieve both the current device state and device information in a single request. This endpoint combines the responses from `/json/state` and `/json/info` into  one JSON object for efficiency.\nThe response contains: - `state`: Current device state (brightness, effects, segments, etc.) - `info`: Device information (version, hardware, capabilities, etc.)\n",
+        "operationId": "getStateInfo",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Combined state and device information retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateInfoResponse"
+                },
+                "examples": {
+                  "combined_response": {
+                    "summary": "Combined state and info response",
+                    "value": {
+                      "state": {
+                        "on": true,
+                        "bri": 128,
+                        "transition": 7,
+                        "ps": -1,
+                        "pl": -1,
+                        "mainseg": 0,
+                        "seg": [
+                          {
+                            "id": 0,
+                            "start": 0,
+                            "stop": 30,
+                            "len": 30,
+                            "on": true,
+                            "bri": 255,
+                            "col": [
+                              [
+                                255,
+                                160,
+                                0
+                              ],
+                              [
+                                0,
+                                0,
+                                0
+                              ],
+                              [
+                                0,
+                                0,
+                                0
+                              ]
+                            ],
+                            "fx": 0,
+                            "sx": 128,
+                            "ix": 128,
+                            "pal": 0,
+                            "sel": true,
+                            "rev": false,
+                            "mi": false
+                          }
+                        ],
+                        "nl": {
+                          "on": false,
+                          "dur": 60,
+                          "mode": 1,
+                          "tbri": 5,
+                          "rem": -1
+                        },
+                        "udpn": {
+                          "send": false,
+                          "recv": true,
+                          "sgrp": 1,
+                          "rgrp": 1
+                        }
+                      },
+                      "info": {
+                        "ver": "0.14.0",
+                        "vid": 2310130,
+                        "leds": {
+                          "count": 30,
+                          "pwr": 0,
+                          "fps": 42,
+                          "maxpwr": 0,
+                          "maxseg": 32,
+                          "lc": 1
+                        },
+                        "name": "WLED",
+                        "udpport": 21324,
+                        "live": false,
+                        "liveseg": -1,
+                        "fxcount": 187,
+                        "palcount": 71,
+                        "wifi": {
+                          "bssid": "FC:EC:DA:A4:C4:77",
+                          "rssi": -60,
+                          "signal": 80,
+                          "channel": 1
+                        },
+                        "fs": {
+                          "u": 12,
+                          "t": 983,
+                          "pmt": 0
+                        },
+                        "ndc": 0,
+                        "arch": "esp32",
+                        "core": "v3.3.6-16-gcc5440f6a2",
+                        "freeheap": 200300,
+                        "uptime": 6,
+                        "time": "1970-1-1, 00:00:06",
+                        "opt": 79,
+                        "brand": "WLED",
+                        "product": "FOSS",
+                        "mac": "a842e38d9828",
+                        "ip": "192.168.1.40"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "curl",
+            "source": "#!/bin/bash\n# Get combined WLED device state and info\ncurl -X GET \"http://192.168.1.100/json/si\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Content-Type: application/json\" "
+          }
+        ]
+      }
+    },
+    "/json/cfg": {
+      "get": {
+        "tags": [
+          "Configuration Management"
+        ],
+        "summary": "Get device configuration",
+        "description": "Retrieve the complete WLED device configuration including network settings, hardware configuration, lighting parameters, and all other system settings. **Note**: Sensitive information like WiFi passwords are not returned in full.\n",
+        "operationId": "getConfig",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Device configuration retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigResponse"
+                },
+                "examples": {
+                  "basic_config": {
+                    "summary": "Basic device configuration",
+                    "value": {
+                      "id": {
+                        "name": "WLED-Living-Room",
+                        "inv": "Generic ESP32"
+                      },
+                      "nw": {
+                        "ins": [
+                          {
+                            "ssid": "MyWiFiNetwork",
+                            "pskl": 12,
+                            "ip": [
+                              192,
+                              168,
+                              1,
+                              100
+                            ],
+                            "gw": [
+                              192,
+                              168,
+                              1,
+                              1
+                            ],
+                            "sn": [
+                              255,
+                              255,
+                              255,
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      "def": {
+                        "ps": 1,
+                        "on": true,
+                        "bri": 128
+                      },
+                      "hw": {
+                        "led": {
+                          "total": 144,
+                          "maxpwr": 850
+                        }
+                      },
+                      "light": {
+                        "scale-bri": 100,
+                        "aseg": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "description": "Unauthorized - PIN required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "integer",
+                      "example": 1,
+                      "description": "Error code indicating PIN required"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Configuration Management"
+        ],
+        "summary": "Update device configuration",
+        "description": "Update WLED device configuration. All properties are optional - only include the properties you want to change. **WARNING**: Incorrect configuration changes can render the device inaccessible. Always backup configurations before making changes. The device may reboot after certain configuration changes.\n",
+        "operationId": "updateConfig",
+        "security": [],
+        "requestBody": {
+          "description": "Configuration properties to update",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigRequest"
+              },
+              "examples": {
+                "update_device_name": {
+                  "summary": "Change device name",
+                  "value": {
+                    "id": {
+                      "name": "New-WLED-Name"
+                    }
+                  }
+                },
+                "update_defaults": {
+                  "summary": "Update default settings",
+                  "value": {
+                    "def": {
+                      "ps": 2,
+                      "on": true,
+                      "bri": 200
+                    }
+                  }
+                },
+                "update_network": {
+                  "summary": "Change network settings",
+                  "value": {
+                    "nw": {
+                      "ins": [
+                        {
+                          "ssid": "NewWiFiNetwork",
+                          "ip": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "update_power_limit": {
+                  "summary": "Update power limiting",
+                  "value": {
+                    "light": {
+                      "scale-bri": 80
+                    },
+                    "hw": {
+                      "led": {
+                        "maxpwr": 750
+                      }
+                    }
+                  }
+                },
+                "update_ap_settings": {
+                  "summary": "Configure access point",
+                  "value": {
+                    "ap": {
+                      "ssid": "MyCustomAP",
+                      "chan": 6,
+                      "behav": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Device configuration updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigResponse"
+                },
+                "examples": {
+                  "config_updated": {
+                    "summary": "Configuration update successful",
+                    "value": {
+                      "id": {
+                        "name": "New-WLED-Name"
+                      },
+                      "def": {
+                        "ps": 2,
+                        "on": true,
+                        "bri": 200
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "description": "Unauthorized - PIN required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "integer",
+                      "example": 1,
+                      "description": "Error code indicating PIN required"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/json/info": {
+      "get": {
+        "tags": [
+          "Device Information"
+        ],
+        "summary": "Get device information",
+        "description": "Retrieves comprehensive information about the WLED device including:\n- Version and build information\n- Hardware capabilities and status\n- LED configuration\n- Network status\n- System resources\n",
+        "operationId": "getDeviceInfo",
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A successful response with device information.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceInfoResponse"
+                },
+                "examples": {
+                  "default": {
+                    "value": {
+                      "ver": "0.14.0",
+                      "vid": 2310130,
+                      "leds": {
+                        "count": 6,
+                        "pwr": 0,
+                        "fps": 5,
+                        "maxpwr": 0,
+                        "maxseg": 32,
+                        "seglc": [
+                          1
+                        ],
+                        "lc": 1
+                      },
+                      "name": "WLED",
+                      "udpport": 21324,
+                      "live": false,
+                      "liveseg": -1,
+                      "fxcount": 187,
+                      "palcount": 71,
+                      "wifi": {
+                        "bssid": "FC:EC:DA:A4:C4:77",
+                        "rssi": -60,
+                        "signal": 80,
+                        "channel": 1
+                      },
+                      "fs": {
+                        "u": 12,
+                        "t": 983,
+                        "pmt": 0
+                      },
+                      "ndc": 0,
+                      "platform": {
+                        "arch": "esp32",
+                        "core": "v3.3.6-16-gcc5440f6a2",
+                        "clock": 240,
+                        "flash": 4,
+                        "opt": 79
+                      },
+                      "freeheap": 200300,
+                      "uptime": 6,
+                      "time": "1970-1-1, 00:00:06",
+                      "brand": "WLED",
+                      "product": "FOSS",
+                      "mac": "a842e38d9828",
+                      "ip": "192.168.1.40"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "curl",
+            "source": "curl --request GET \\\n  --url http://{host}/json/info "
+          }
+        ]
+      }
+    },
+    "/json/eff": {
+      "get": {
+        "tags": [
+          "Effects and Palettes"
+        ],
+        "summary": "Get available effects",
+        "description": "Returns a list of all available effects in WLED.\nThe index of each effect in the array corresponds to the effect ID used in segment configurations.\n",
+        "operationId": "getEffects",
+        "responses": {
+          "200": {
+            "description": "List of available effects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EffectsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-code-samples": [
+          {
+            "lang": "curl",
+            "source": "curl --request GET \\\n  --url http://{host}/json/eff "
+          }
+        ]
+      }
+    },
+    "/json/fxda": {
+      "get": {
+        "tags": [
+          "Effects and Palettes"
+        ],
+        "summary": "Get effect metadata",
+        "description": "Retrieve metadata for all available effects. Returns an array of metadata strings where each string contains parameter information for the corresponding effect.\nThe metadata includes: - Effect parameter ranges and defaults - Custom slider configurations   - Effect option settings - Visual behavior hints\nEach metadata string is extracted from the effect definition after the '@' character. Empty strings indicate effects with no additional metadata.\n**Note**: The array index corresponds to the effect ID used in segment configurations.\n",
+        "operationId": "getEffectData",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Effect metadata array retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EffectDataResponse"
+                },
+                "examples": {
+                  "effect_metadata": {
+                    "summary": "Array of effect metadata strings",
+                    "value": [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "sx=60,ix=128,1d;!,;;!,;1,2,3,4,5,6,7,8",
+                      "!,,,160;!,,,164;;m12=1",
+                      "sx=60,ix=128,1d;!,;;!,;1,2,3,4,5,6,7,8",
+                      "",
+                      "",
+                      "sx=60,ix=128,1d;!,;;!,;1,2,3,4,5,6,7,8",
+                      "",
+                      "",
+                      "sx=60,ix=128,1d;!,;;!,;1,2,3,4,5,6,7,8",
+                      ""
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "curl",
+            "source": "curl --request GET \\\n  --url http://{host}/json/fxda "
+          }
+        ]
+      }
+    },
+    "/json/pal": {
+      "get": {
+        "tags": [
+          "Effects and Palettes"
+        ],
+        "summary": "Get available color palettes",
+        "description": "Returns a list of all available color palettes in WLED.\nThe index of each palette in the array corresponds to the palette ID used in segment configurations.\nThe list includes both built-in palettes and custom palettes.\n",
+        "operationId": "getPalettes",
+        "responses": {
+          "200": {
+            "description": "List of available color palettes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PalettesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-code-samples": [
+          {
+            "lang": "curl",
+            "source": "curl --request GET \\\n  --url http://{host}/json/pal "
+          }
+        ]
+      }
+    },
+    "/json/palx": {
+      "get": {
+        "tags": [
+          "Effects and Palettes"
+        ],
+        "summary": "Get paginated palette data with colors",
+        "description": "Retrieve detailed palette data with full color information in a paginated format. Unlike `/json/pal` which returns only palette names, this endpoint provides the actual color data for each palette, including RGB values and special color references.\n**Pagination**: Due to memory constraints (especially on ESP8266), palette data is  split into pages. ESP8266 devices return 5 palettes per page, while ESP32 devices  return 8 palettes per page.\n**Color Data Format**: - RGB colors: Arrays of `[position, red, green, blue]` values (0-255) - Segment colors: Strings \"c1\", \"c2\", \"c3\" referring to current segment colors - Random colors: String \"r\" for random color generation\n**Palette Types**: - Built-in palettes (gradient definitions) - FastLED standard palettes   - Custom user-defined palettes\n",
+        "operationId": "getPaginatedPalettes",
+        "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number to retrieve (0-based). If not specified, defaults to page 0. The maximum page number is returned in the response `m` field.\n",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "example": 0
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated palette data retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedPalettesResponse"
+                },
+                "examples": {
+                  "first_page": {
+                    "summary": "First page of palette data",
+                    "value": {
+                      "m": 3,
+                      "p": {
+                        "0": [
+                          [
+                            0,
+                            194,
+                            15,
+                            120
+                          ],
+                          [
+                            51,
+                            255,
+                            0,
+                            0
+                          ],
+                          [
+                            102,
+                            255,
+                            160,
+                            0
+                          ],
+                          [
+                            153,
+                            255,
+                            255,
+                            0
+                          ],
+                          [
+                            204,
+                            0,
+                            255,
+                            0
+                          ],
+                          [
+                            255,
+                            0,
+                            255,
+                            255
+                          ]
+                        ],
+                        "1": [
+                          "r",
+                          "r",
+                          "r",
+                          "r"
+                        ],
+                        "2": [
+                          "c1"
+                        ],
+                        "3": [
+                          "c1",
+                          "c1",
+                          "c2",
+                          "c2"
+                        ],
+                        "4": [
+                          "c3",
+                          "c2",
+                          "c1"
+                        ]
+                      }
+                    }
+                  },
+                  "custom_palettes": {
+                    "summary": "Page containing custom palettes",
+                    "value": {
+                      "m": 3,
+                      "p": {
+                        "65": [
+                          [
+                            0,
+                            255,
+                            0,
+                            0
+                          ],
+                          [
+                            128,
+                            255,
+                            255,
+                            0
+                          ],
+                          [
+                            255,
+                            0,
+                            0,
+                            255
+                          ]
+                        ],
+                        "66": [
+                          [
+                            0,
+                            0,
+                            255,
+                            0
+                          ],
+                          [
+                            64,
+                            128,
+                            255,
+                            128
+                          ],
+                          [
+                            128,
+                            255,
+                            255,
+                            255
+                          ],
+                          [
+                            192,
+                            128,
+                            128,
+                            255
+                          ],
+                          [
+                            255,
+                            0,
+                            0,
+                            128
+                          ]
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "curl",
+            "source": "# Get first page of palette data\ncurl --request GET \\\n  --url \"http://{host}/json/palx\"\n\n# Get specific page of palette data  \ncurl --request GET \\\n  --url \"http://{host}/json/palx?page=1\" "
+          }
+        ]
+      }
+    },
+    "/json/nodes": {
+      "get": {
+        "tags": [
+          "Network"
+        ],
+        "summary": "Get discovered WLED nodes",
+        "description": "Returns a list of WLED nodes discovered on the local network using mDNS/DNS-SD.\nDiscovery records include device name, type, IP address, and version information.\n",
+        "operationId": "getNodes",
+        "responses": {
+          "200": {
+            "description": "List of discovered WLED nodes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-code-samples": [
+          {
+            "lang": "curl",
+            "source": "curl --request GET \\\n  --url http://{host}/json/nodes "
+          }
+        ]
+      }
+    },
+    "/json/net": {
+      "get": {
+        "tags": [
+          "Network"
+        ],
+        "summary": "Scan for WiFi networks",
+        "description": "Performs a scan for available WiFi networks in range.\nReturns network details including SSID, signal strength, and encryption type.\nNote: Scanning may temporarily interrupt LED output.\n",
+        "operationId": "getNetworks",
+        "responses": {
+          "200": {
+            "description": "List of discovered WiFi networks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetworkListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-code-samples": [
+          {
+            "lang": "curl",
+            "source": "curl --request GET \\\n  --url http://{host}/json/net "
+          }
+        ]
+      }
+    },
+    "/json/live": {
+      "get": {
+        "tags": [
+          "Live Data"
+        ],
+        "summary": "Get live LED data stream",
+        "description": "WARNING: This endpoint is incomplete and not recommended for use.\nThe JSON streaming implementation is inefficient and may cause performance issues.\nFor real-time LED control, use the DDP (Distributed Display Protocol) instead.\n\nSee: https://github.com/Aircoookie/WLED/wiki/UDP-Realtime-Control\n",
+        "operationId": "getLiveData",
+        "responses": {
+          "200": {
+            "description": "Live LED data stream",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "501": {
+            "description": "Not Implemented - JSON live feature disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "integer",
+                      "example": 4,
+                      "description": "Error code indicating feature not implemented"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CompleteApiResponse": {
+        "description": "Complete API response returned by GET /json (base endpoint). Contains all essential WLED device information in a single comprehensive response including state, device info, available effects, and palette names.\n",
+        "type": "object",
+        "properties": {
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StateResponse"
+              }
+            ],
+            "description": "Current device state including brightness, effects, segments, and control settings"
+          },
+          "info": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeviceInfoResponse"
+              }
+            ],
+            "description": "Device information including version, hardware capabilities, and system status"
+          },
+          "effects": {
+            "type": "array",
+            "description": "Array of available effect names. These are clean effect names with metadata extensions removed (no '@' character and following data). The array index corresponds to the  effect ID used in segment configurations.\n",
+            "readOnly": true,
+            "items": {
+              "type": "string",
+              "description": "Effect name",
+              "example": "Solid"
+            }
+          },
+          "palettes": {
+            "type": "array",
+            "description": "Array of available palette names. These are just the palette names, not the detailed color data (use /json/palx for detailed palette color information). The array index corresponds to the palette ID used in segment configurations.\n",
+            "readOnly": true,
+            "items": {
+              "type": "string",
+              "description": "Palette name",
+              "example": "Default"
+            }
+          }
+        },
+        "required": [
+          "state",
+          "info",
+          "effects",
+          "palettes"
+        ],
+        "example": {
+          "state": {
+            "on": true,
+            "bri": 128,
+            "transition": 7,
+            "ps": -1,
+            "pl": -1,
+            "mainseg": 0,
+            "seg": [
+              {
+                "id": 0,
+                "start": 0,
+                "stop": 30,
+                "len": 30,
+                "on": true,
+                "bri": 255,
+                "col": [
+                  [
+                    255,
+                    160,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ],
+                "fx": 0,
+                "sx": 128,
+                "ix": 128,
+                "pal": 0,
+                "sel": true,
+                "rev": false,
+                "mi": false
+              }
+            ],
+            "nl": {
+              "on": false,
+              "dur": 60,
+              "mode": 1,
+              "tbri": 5,
+              "rem": -1
+            },
+            "udpn": {
+              "send": false,
+              "recv": true,
+              "sgrp": 1,
+              "rgrp": 1
+            }
+          },
+          "info": {
+            "ver": "0.14.0",
+            "vid": 2310130,
+            "leds": {
+              "count": 30,
+              "pwr": 0,
+              "fps": 42,
+              "maxpwr": 0,
+              "maxseg": 32,
+              "lc": 1
+            },
+            "name": "WLED",
+            "udpport": 21324,
+            "live": false,
+            "liveseg": -1,
+            "fxcount": 187,
+            "palcount": 71,
+            "wifi": {
+              "bssid": "FC:EC:DA:A4:C4:77",
+              "rssi": -60,
+              "signal": 80,
+              "channel": 1
+            },
+            "fs": {
+              "u": 12,
+              "t": 983,
+              "pmt": 0
+            },
+            "ndc": 0,
+            "arch": "esp32",
+            "core": "v3.3.6-16-gcc5440f6a2",
+            "freeheap": 200300,
+            "uptime": 6,
+            "time": "1970-1-1, 00:00:06",
+            "opt": 79,
+            "brand": "WLED",
+            "product": "FOSS",
+            "mac": "a842e38d9828",
+            "ip": "192.168.1.40"
+          },
+          "effects": [
+            "Solid",
+            "Blink",
+            "Breathe",
+            "Wipe",
+            "Wipe Random",
+            "Random Colors",
+            "Sweep",
+            "Dynamic",
+            "Colorloop",
+            "Rainbow"
+          ],
+          "palettes": [
+            "Default",
+            "* Random Cycle",
+            "* Color 1",
+            "* Colors 1&2",
+            "* Color Gradient",
+            "Party",
+            "Cloud",
+            "Lava",
+            "Ocean",
+            "Forest"
+          ]
+        }
+      },
+      "DeviceInfo": {
+        "$ref": "#/components/schemas/DeviceInfoResponse"
+      },
+      "StateInfoResponse": {
+        "description": "Combined state and info response object returned by GET /json/si.  Contains both the current device state and device information in a single response.\n",
+        "type": "object",
+        "properties": {
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StateResponse"
+              }
+            ],
+            "description": "Current device state including brightness, effects, segments, and control settings"
+          },
+          "info": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeviceInfoResponse"
+              }
+            ],
+            "description": "Device information including version, hardware capabilities, and system status"
+          }
+        },
+        "required": [
+          "state",
+          "info"
+        ],
+        "example": {
+          "state": {
+            "on": true,
+            "bri": 128,
+            "transition": 7,
+            "ps": 1,
+            "pl": -1,
+            "nl": {
+              "on": false,
+              "dur": 60,
+              "mode": 1,
+              "tbri": 5,
+              "rem": -1
+            },
+            "udpn": {
+              "send": false,
+              "recv": true,
+              "sgrp": 1,
+              "rgrp": 1
+            },
+            "mainseg": 0,
+            "seg": [
+              {
+                "id": 0,
+                "start": 0,
+                "stop": 30,
+                "len": 30,
+                "on": true,
+                "bri": 255,
+                "col": [
+                  [
+                    255,
+                    160,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ],
+                "fx": 0,
+                "sx": 128,
+                "ix": 128,
+                "pal": 0,
+                "sel": true,
+                "rev": false,
+                "mi": false
+              }
+            ]
+          },
+          "info": {
+            "ver": "0.14.0",
+            "vid": 2310130,
+            "leds": {
+              "count": 30,
+              "pwr": 0,
+              "fps": 42,
+              "maxpwr": 0,
+              "maxseg": 32,
+              "lc": 1
+            },
+            "name": "WLED",
+            "udpport": 21324,
+            "live": false,
+            "liveseg": -1,
+            "fxcount": 187,
+            "palcount": 71,
+            "wifi": {
+              "bssid": "FC:EC:DA:A4:C4:77",
+              "rssi": -60,
+              "signal": 80,
+              "channel": 1
+            },
+            "fs": {
+              "u": 12,
+              "t": 983,
+              "pmt": 0
+            },
+            "ndc": 0,
+            "arch": "esp32",
+            "core": "v3.3.6-16-gcc5440f6a2",
+            "freeheap": 200300,
+            "uptime": 6,
+            "time": "1970-1-1, 00:00:06",
+            "opt": 79,
+            "brand": "WLED",
+            "product": "FOSS",
+            "mac": "a842e38d9828",
+            "ip": "192.168.1.40"
+          }
+        }
+      },
+      "Effects": {
+        "$ref": "#/components/schemas/EffectsResponse"
+      },
+      "Effect": {
+        "type": "object",
+        "description": "Configuration options for a single effect",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535,
+            "description": "Effect ID (index in the effects array)",
+            "readOnly": true,
+            "format": "uint16"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the effect",
+            "readOnly": true
+          },
+          "speed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Effect speed (0-255)",
+            "format": "uint8"
+          },
+          "intensity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Effect intensity (0-255)",
+            "format": "uint8"
+          },
+          "custom1": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Custom slider 1 value (0-255). Usage depends on the specific effect.",
+            "format": "uint8"
+          },
+          "custom2": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Custom slider 2 value (0-255). Usage depends on the specific effect.",
+            "format": "uint8"
+          },
+          "custom3": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31,
+            "description": "Custom slider 3 value (0-31). Usage depends on the specific effect.",
+            "format": "uint8"
+          },
+          "option1": {
+            "type": "boolean",
+            "description": "Effect option 1. Usage depends on the specific effect."
+          },
+          "option2": {
+            "type": "boolean",
+            "description": "Effect option 2. Usage depends on the specific effect."
+          },
+          "option3": {
+            "type": "boolean",
+            "description": "Effect option 3. Usage depends on the specific effect."
+          }
+        },
+        "example": {
+          "id": 0,
+          "name": "Solid",
+          "speed": 128,
+          "intensity": 255,
+          "custom1": 0,
+          "custom2": 0,
+          "custom3": 0,
+          "option1": false,
+          "option2": false,
+          "option3": false
+        }
+      },
+      "EffectDataResponse": {
+        "description": "Effect data response returned by GET /json/fxda. Contains an array of effect metadata  strings extracted from effect definitions. Each string represents metadata for the  corresponding effect (by array index), containing the data that appears after the '@'  character in the original effect definition.\n",
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "Effect metadata string for this effect. Contains parameters, sliders, and options specific to this effect. Empty string if no metadata is available for this effect.\n",
+          "example": "!,,,160;!,,,164;;m12=1"
+        },
+        "readOnly": true,
+        "example": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "sx=60,ix=128,1d;!,;;!,;1,2,3,4,5,6,7,8",
+          "!,,,160;!,,,164;;m12=1",
+          "sx=60,ix=128,1d;!,;;!,;1,2,3,4,5,6,7,8",
+          "",
+          ""
+        ]
+      },
+      "Palettes": {
+        "$ref": "#/components/schemas/PalettesResponse"
+      },
+      "Palette": {
+        "type": "object",
+        "description": "Configuration options for a single color palette",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535,
+            "description": "Palette ID (index in the palettes array)",
+            "readOnly": true,
+            "format": "uint16"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the color palette",
+            "readOnly": true
+          },
+          "isCustom": {
+            "type": "boolean",
+            "description": "Whether this is a custom palette (true) or built-in palette (false)",
+            "readOnly": true
+          },
+          "blendMode": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "format": "uint8",
+            "description": "Palette blending mode:\n* 0 - wrap when moving\n* 1 - always wrap\n* 2 - never wrap\n* 3 - none (undefined)\n"
+          }
+        },
+        "example": {
+          "id": 0,
+          "name": "Default",
+          "isCustom": false,
+          "blendMode": 0
+        }
+      },
+      "PaginatedPalettesResponse": {
+        "description": "Paginated palettes response returned by GET /json/palx. Contains palette color data with pagination support to handle large numbers of palettes efficiently.\n",
+        "type": "object",
+        "properties": {
+          "m": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Maximum page number (0-based). Indicates how many pages of palette data are available. Clients can request pages 0 through this value.\n",
+            "example": 3,
+            "readOnly": true
+          },
+          "p": {
+            "type": "object",
+            "description": "Palette data object where keys are palette IDs (as strings) and values are color arrays. Each palette contains an array of color entries that define the palette's gradient.\n",
+            "readOnly": true,
+            "additionalProperties": {
+              "type": "array",
+              "description": "Color data array for this palette. Can contain either color position/RGB arrays or  special string values for dynamic colors.\n",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "description": "Color position and RGB values [position, red, green, blue]",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "example": [
+                      0,
+                      255,
+                      160,
+                      0
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "description": "Special color reference. Can be segment colors (\"c1\", \"c2\", \"c3\") or  \"r\" for random colors.\n",
+                    "enum": [
+                      "r",
+                      "c1",
+                      "c2",
+                      "c3"
+                    ],
+                    "example": "c1"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "m",
+          "p"
+        ],
+        "example": {
+          "m": 3,
+          "p": {
+            "0": [
+              [
+                0,
+                194,
+                15,
+                120
+              ],
+              [
+                51,
+                255,
+                0,
+                0
+              ],
+              [
+                102,
+                255,
+                160,
+                0
+              ],
+              [
+                153,
+                255,
+                255,
+                0
+              ],
+              [
+                204,
+                0,
+                255,
+                0
+              ],
+              [
+                255,
+                0,
+                255,
+                255
+              ]
+            ],
+            "1": [
+              "r",
+              "r",
+              "r",
+              "r"
+            ],
+            "2": [
+              "c1"
+            ],
+            "3": [
+              "c1",
+              "c1",
+              "c2",
+              "c2"
+            ],
+            "4": [
+              "c3",
+              "c2",
+              "c1"
+            ]
+          }
+        }
+      },
+      "Node": {
+        "type": "object",
+        "description": "Information about a discovered WLED node on the network",
+        "required": [],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the WLED node",
+            "nullable": true
+          },
+          "type": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Hardware type identifier:\n* 82 - ESP8266\n* 32 - ESP32\n* 33 - ESP32S2\n* 34 - ESP32S3\n* 35 - ESP32C3\n",
+            "nullable": true
+          },
+          "ip": {
+            "type": "string",
+            "description": "IP address of the node",
+            "format": "ipv4",
+            "nullable": true
+          },
+          "age": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Age of the node discovery record",
+            "nullable": true
+          },
+          "vid": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0,
+            "maximum": 4294967295,
+            "description": "Version ID of the node's firmware",
+            "nullable": true
+          }
+        },
+        "example": {
+          "name": "WLED-Kitchen",
+          "type": 32,
+          "ip": "192.168.1.50",
+          "age": 0,
+          "vid": 230224
+        }
+      },
+      "Nodes": {
+        "$ref": "#/components/schemas/NodesResponse"
+      },
+      "Network": {
+        "type": "object",
+        "description": "Information about a WiFi network discovered by WLED",
+        "required": [],
+        "properties": {
+          "ssid": {
+            "type": "string",
+            "description": "Network name (SSID)",
+            "nullable": true
+          },
+          "rssi": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "description": "Signal strength in dBm",
+            "nullable": true
+          },
+          "bssid": {
+            "type": "string",
+            "description": "MAC address (BSSID) of the access point",
+            "pattern": "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$",
+            "nullable": true
+          },
+          "channel": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "description": "WiFi channel number (typically 1-14)",
+            "nullable": true
+          },
+          "enc": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Encryption type:\n* 0 - WIFI_AUTH_OPEN - Open network\n* 1 - WIFI_AUTH_WEP - WEP encryption\n* 2 - WIFI_AUTH_WPA_PSK - WPA-PSK encryption\n* 3 - WIFI_AUTH_WPA2_PSK - WPA2-PSK encryption\n* 4 - WIFI_AUTH_WPA_WPA2_PSK - WPA/WPA2-PSK encryption\n* 5 - WIFI_AUTH_WPA2_ENTERPRISE - WPA2-Enterprise encryption\n* 6 - WIFI_AUTH_MAX - Maximum value\n",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "nullable": true
+          }
+        },
+        "example": {
+          "ssid": "MyWiFi",
+          "rssi": -65,
+          "bssid": "00:11:22:33:44:55",
+          "channel": 6,
+          "enc": 3
+        }
+      },
+      "NetworkList": {
+        "$ref": "#/components/schemas/NetworkListResponse"
+      },
+      "Live": {
+        "$ref": "#/components/schemas/LiveResponse"
+      },
+      "Nightlight": {
+        "description": "Nightlight configuration for automatic dimming",
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean",
+            "description": "Whether nightlight is currently active",
+            "nullable": true
+          },
+          "dur": {
+            "type": "integer",
+            "format": "uint8",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Duration of nightlight in minutes",
+            "nullable": true
+          },
+          "fade": {
+            "type": "boolean",
+            "description": "If true, the light will gradually dim over the course of the nightlight duration.\nIf false, it will instantly turn to the target brightness once the duration has elapsed.\nRemoved in 0.13.0 (use mode instead)\n",
+            "nullable": true
+          },
+          "mode": {
+            "type": "integer",
+            "format": "uint8",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "Nightlight mode (available since 0.10.2):\n* 0 (NL_MODE_SET) - After nightlight time elapsed, set to target brightness\n* 1 (NL_MODE_FADE) - Fade to target brightness gradually\n* 2 (NL_MODE_COLORFADE) - Fade to target brightness and secondary color gradually\n* 3 (NL_MODE_SUN) - Sunrise/sunset simulation. Target brightness is set immediately,\n  then Sunrise effect starts. Maximum 60 minutes.\n",
+            "nullable": true
+          },
+          "tbri": {
+            "type": "integer",
+            "format": "uint8",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Target brightness of nightlight feature",
+            "nullable": true
+          },
+          "rem": {
+            "type": "integer",
+            "format": "int16",
+            "minimum": -1,
+            "maximum": 15300,
+            "description": "Remaining nightlight duration in seconds, -1 if not active. Only in state response, can not be set.",
+            "readOnly": true,
+            "nullable": true
+          }
+        }
+      },
+      "UdpSync": {
+        "description": "UDP sync configuration for WLED broadcast synchronization",
+        "type": "object",
+        "properties": {
+          "send": {
+            "type": "boolean",
+            "description": "Send WLED broadcast (UDP sync) packet on state change",
+            "nullable": true
+          },
+          "recv": {
+            "type": "boolean",
+            "description": "Receive broadcast packets",
+            "nullable": true
+          },
+          "sgrp": {
+            "type": "integer",
+            "format": "uint8",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Bitfield for broadcast send groups 1-8",
+            "nullable": true
+          },
+          "rgrp": {
+            "type": "integer",
+            "format": "uint8",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Bitfield for broadcast receive groups 1-8",
+            "nullable": true
+          },
+          "nn": {
+            "type": "boolean",
+            "description": "Don't send a broadcast packet (applies to just the current API call). Not included in state response.",
+            "nullable": true
+          }
+        },
+        "example": {
+          "send": false,
+          "recv": true,
+          "sgrp": 1,
+          "rgrp": 1
+        }
+      },
+      "Playlist": {
+        "type": "object",
+        "description": "Custom preset playlists for automatically cycling through different presets. Not included in state response. Available since 0.11.0.\n",
+        "properties": {
+          "ps": {
+            "type": "array",
+            "description": "Array of preset ID integers to be applied in this order.\n",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "example": [
+              1,
+              2,
+              3
+            ]
+          },
+          "dur": {
+            "type": "array",
+            "description": "Array of time each preset should be kept, in tenths of seconds. If only one integer is supplied, all presets will be kept for that time. Defaults to 10 seconds if not provided.\n",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": [
+              100,
+              50,
+              200
+            ]
+          },
+          "transition": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Time each preset should transition to the next one, in tenths of seconds. If only one integer is supplied, all presets will transition for that time. Defaults to the current transition time if not provided.\n",
+            "example": 7
+          },
+          "repeat": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535,
+            "description": "How many times the entire playlist should cycle before finishing. Set to 0 for an indefinite cycle. Default to indefinite if not provided.\n",
+            "example": 0
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Single preset ID to apply after the playlist finished. Has no effect when an indefinite cycle is set. If not provided, the light will stay on the last preset of the playlist.\n",
+            "example": 1
+          }
+        },
+        "example": {
+          "ps": [
+            1,
+            2,
+            3
+          ],
+          "dur": [
+            100,
+            50,
+            200
+          ],
+          "transition": 7,
+          "repeat": 0,
+          "end": 1
+        }
+      },
+      "Segment": {
+        "type": "object",
+        "description": "Segment configuration for controlling individual parts of the LED strip. Segments enable running different effects on different parts of the strip.\n",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -1,
+            "description": "Zero-indexed ID of the segment. May be omitted, in that case the ID will be inferred from the order of the segment objects in the seg array. -1 means apply to all selected segments.\n",
+            "example": 0
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "LED the segment starts at. Range is 0 to info.leds.count -1.\n",
+            "example": 0
+          },
+          "stop": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "LED the segment stops at, not included in range. If stop is set to a lower or equal value than start (setting to 0 is recommended), the segment is invalidated and deleted. Range is 0 to info.leds.count.\n",
+            "example": 30
+          },
+          "len": {
+            "type": "integer",
+            "minimum": 0,
+            "readOnly": true,
+            "description": "Length of the segment (stop - start). stop has preference, so if it is included, len is ignored. This field is calculated and not settable.\n",
+            "example": 30
+          },
+          "grp": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Grouping (how many consecutive LEDs belong to the same group)\n",
+            "example": 1
+          },
+          "spc": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Spacing (how many LEDs are turned off and skipped between each group)\n",
+            "example": 0
+          },
+          "of": {
+            "type": "integer",
+            "description": "Offset (how many LEDs to rotate the virtual start of the segments). Range is -len+1 to len. Available since 0.13.0.\n",
+            "example": 0
+          },
+          "on": {
+            "type": "boolean",
+            "description": "Turns on and off the individual segment. Available since 0.10.0.\n",
+            "example": true
+          },
+          "frz": {
+            "type": "boolean",
+            "description": "Freezes/unfreezes the current effect\n",
+            "example": false
+          },
+          "bri": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Sets the individual segment brightness. Available since 0.10.0.\n",
+            "example": 255
+          },
+          "cct": {
+            "type": "integer",
+            "description": "White spectrum color temperature. Range is 0 to 255 or 1900 to 10091. Available since 0.13.0.\n",
+            "example": 127
+          },
+          "set": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "UI segment sets/groups (undocumented feature)\n",
+            "example": 0
+          },
+          "lc": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Light capabilities bitfield\n",
+            "readOnly": true,
+            "example": 3
+          },
+          "n": {
+            "type": "string",
+            "description": "The name of the segment. Names are not present by default. If this is none, use \"Segment{id}\" to match the WLED UI.\n",
+            "example": "Main Strip"
+          },
+          "col": {
+            "type": "array",
+            "maxItems": 3,
+            "description": "Array that has up to 3 color arrays as elements, the primary, secondary (background) and tertiary colors of the segment. Each color is an array of 3 or 4 bytes, which represent an RGB(W) color.\n",
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 4,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              }
+            },
+            "example": [
+              [
+                255,
+                160,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "fx": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "ID of the effect or ~ to increment, ~- to decrement, or r for random. Range is 0 to info.fxcount -1.\n",
+            "example": 0
+          },
+          "sx": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Relative effect speed. ~ to increment, ~- to decrement. ~10 to increment by 10, ~-10 to decrement by 10.\n",
+            "example": 128
+          },
+          "ix": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Effect intensity. ~ to increment, ~- to decrement. ~10 to increment by 10, ~-10 to decrement by 10.\n",
+            "example": 128
+          },
+          "pal": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "ID of the color palette or ~ to increment, ~- to decrement, or r for random. Range is 0 to info.palcount -1.\n",
+            "example": 0
+          },
+          "c1": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Effect custom slider 1. Custom sliders are hidden or displayed and labeled based on effect metadata.\n",
+            "example": 128
+          },
+          "c2": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Effect custom slider 2.\n",
+            "example": 128
+          },
+          "c3": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31,
+            "description": "Effect custom slider 3.\n",
+            "example": 16
+          },
+          "sel": {
+            "type": "boolean",
+            "description": "True if the segment is selected. Selected segments will have their state (color/FX) updated by APIs that don't support segments (e.g. UDP sync, HTTP API). If no segment is selected, the first segment (id:0) will behave as if selected. WLED will report the state of the first (lowest id) segment that is selected to APIs (HTTP, MQTT, Blynk...), or mainseg in case no segment is selected and for the UDP API. Live data is always applied to all LEDs regardless of segment configuration.\n",
+            "example": true
+          },
+          "rev": {
+            "type": "boolean",
+            "description": "Flips the segment, causing animations to change direction.\n",
+            "example": false
+          },
+          "mi": {
+            "type": "boolean",
+            "description": "Mirrors the segment. Available since 0.10.2.\n",
+            "example": false
+          },
+          "o1": {
+            "type": "boolean",
+            "description": "Effect option 1. Custom options are hidden or displayed and labeled based on effect metadata.\n",
+            "example": false
+          },
+          "o2": {
+            "type": "boolean",
+            "description": "Effect option 2.\n",
+            "example": false
+          },
+          "o3": {
+            "type": "boolean",
+            "description": "Effect option 3.\n",
+            "example": false
+          },
+          "si": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "Setting of the sound simulation type for audio enhanced effects. 0: 'BeatSin', 1: 'WeWillRockYou', 2: '10_3', 3: '14_3' (as of 0.14.0-b1, there are these 4 types defined)\n",
+            "example": 0
+          },
+          "m12": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "description": "Setting of segment field 'Expand 1D FX'. 0: Pixels, 1: Bar, 2: Arc, 3: Corner\n",
+            "example": 0
+          }
+        },
+        "example": {
+          "id": 0,
+          "start": 0,
+          "stop": 30,
+          "len": 30,
+          "lc": 3,
+          "on": true,
+          "bri": 255,
+          "col": [
+            [
+              255,
+              160,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "fx": 0,
+          "sx": 128,
+          "ix": 128,
+          "pal": 0,
+          "sel": true,
+          "rev": false,
+          "mi": false
+        }
+      },
+      "StateResponse": {
+        "type": "object",
+        "description": "The main state object containing all device state properties including lighting state, effects, segments, and various control options. This is the core object for controlling WLED device behavior.\n",
+        "properties": {
+          "on": {
+            "type": "boolean",
+            "description": "On/Off state of the light",
+            "example": true
+          },
+          "bri": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 255,
+            "description": "Brightness of the light. If on is false, contains last brightness when light was on (aka brightness when on is set to true). Setting bri to 0 is supported but it is recommended to use the range 1-255 and use on: false to turn off. The state response will never have the value 0 for bri.\n",
+            "example": 128
+          },
+          "transition": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Duration of the crossfade between different colors/brightness levels. One unit is 100ms, so a value of 4 results in a transition of 400ms.\n",
+            "example": 7
+          },
+          "tt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Similar to transition, but applies to just the current API call. Not included in state response.\n",
+            "example": 4
+          },
+          "ps": {
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 65535,
+            "description": "ID of currently set preset. 1~17~ can be used to iterate through presets 1-17. -1 indicates no preset is active.\n",
+            "example": 1
+          },
+          "psave": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 250,
+            "description": "Save current light config to specified preset slot. Not included in state response. Range is 1 to 16 (250 in 0.11+).\n",
+            "example": 1
+          },
+          "pl": {
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 0,
+            "description": "ID of currently set playlist. For now, this sets the preset cycle feature, -1 is off and 0 is on.\n",
+            "example": -1
+          },
+          "nl": {
+            "$ref": "#/components/schemas/Nightlight"
+          },
+          "udpn": {
+            "$ref": "#/components/schemas/UdpSync"
+          },
+          "v": {
+            "type": "boolean",
+            "description": "If set to true in a JSON POST command, the response will contain the full JSON state object. Not included in state response.\n",
+            "example": true
+          },
+          "rb": {
+            "type": "boolean",
+            "description": "If set to true, device will reboot immediately. Not included in state response.\n",
+            "example": false
+          },
+          "live": {
+            "type": "boolean",
+            "description": "If set to true, enters realtime mode and blanks the LEDs. The realtime timeout option does not have an effect when this command is used, WLED will stay in realtime mode until the state (color/effect/segments, excluding brightness) is changed. It is expected that {\"live\":false} is sent once live data sending is terminated. Not included in state response.\n",
+            "example": false
+          },
+          "lor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2,
+            "description": "Live data override. 0 is off, 1 is override until live data ends, 2 is override until ESP reboot (available since 0.10.0)\n",
+            "example": 0
+          },
+          "time": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Set module time to unix timestamp. Not included in state response.\n",
+            "example": 1699123456
+          },
+          "mainseg": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Main Segment. Range is 0 to info.leds.maxseg-1.\n",
+            "example": 0
+          },
+          "ledmap": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Current LED map ID\n",
+            "readOnly": true,
+            "example": 0
+          },
+          "error": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Error code if present\n",
+            "readOnly": true,
+            "example": 0
+          },
+          "playlist": {
+            "$ref": "#/components/schemas/Playlist"
+          },
+          "seg": {
+            "type": "array",
+            "description": "Array of segment objects. Segments are individual parts of the LED strip. In 0.9.0+ this enables running different effects on different parts of the strip.\n",
+            "items": {
+              "$ref": "#/components/schemas/Segment"
+            }
+          }
+        },
+        "example": {
+          "on": true,
+          "bri": 128,
+          "transition": 7,
+          "ps": 1,
+          "pl": -1,
+          "nl": {
+            "on": false,
+            "dur": 60,
+            "mode": 1,
+            "tbri": 5,
+            "rem": -1
+          },
+          "udpn": {
+            "send": false,
+            "recv": true,
+            "sgrp": 1,
+            "rgrp": 1
+          },
+          "mainseg": 0,
+          "ledmap": 0,
+          "error": 0,
+          "seg": [
+            {
+              "id": 0,
+              "start": 0,
+              "stop": 30,
+              "len": 30,
+              "lc": 3,
+              "on": true,
+              "bri": 255,
+              "col": [
+                [
+                  255,
+                  160,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "fx": 0,
+              "sx": 128,
+              "ix": 128,
+              "pal": 0
+            }
+          ]
+        }
+      },
+      "PlatformSpecificInfo": {
+        "description": "Platform-specific information fields that vary between ESP32 and ESP8266",
+        "type": "object",
+        "properties": {
+          "arch": {
+            "type": "string",
+            "description": "Name of the platform (esp32 or esp8266)",
+            "enum": [
+              "esp32",
+              "esp8266"
+            ],
+            "example": "esp32",
+            "readOnly": true
+          },
+          "core": {
+            "type": "string",
+            "description": "Version of the underlying (Arduino core) SDK",
+            "example": "v3.3.6-16-gcc5440f6a2",
+            "readOnly": true
+          },
+          "clock": {
+            "type": "integer",
+            "description": "CPU frequency in MHz (ESP32 only)",
+            "example": 240,
+            "readOnly": true,
+            "x-platform": "esp32"
+          },
+          "flash": {
+            "type": "integer",
+            "description": "Flash memory size in MB (ESP32 only)",
+            "example": 4,
+            "readOnly": true,
+            "x-platform": "esp32"
+          },
+          "psram": {
+            "type": "integer",
+            "format": "uint64",
+            "description": "Available PSRAM in bytes (ESP32 only, only present when hardware supports PSRAM)",
+            "example": 4194304,
+            "readOnly": true,
+            "x-platform": "esp32"
+          },
+          "lwip": {
+            "type": "integer",
+            "description": "LWIP version (ESP8266 only)",
+            "example": 2,
+            "readOnly": true,
+            "x-platform": "esp8266"
+          },
+          "opt": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "Build-time feature flags bitmap",
+            "readOnly": true,
+            "x-feature-flags": [
+              {
+                "bit": 0,
+                "value": 1,
+                "name": "Adalight",
+                "description": "Adalight protocol support"
+              },
+              {
+                "bit": 1,
+                "value": 2,
+                "name": "HueSync",
+                "description": "Philips Hue sync support"
+              },
+              {
+                "bit": 2,
+                "value": 4,
+                "name": "Filesystem",
+                "description": "Filesystem support"
+              },
+              {
+                "bit": 3,
+                "value": 8,
+                "name": "Cronixie",
+                "description": "Cronixie clock support"
+              },
+              {
+                "bit": 4,
+                "value": 16,
+                "name": "Alexa",
+                "description": "Alexa integration"
+              },
+              {
+                "bit": 5,
+                "value": 32,
+                "name": "Debug",
+                "description": "Debug mode"
+              },
+              {
+                "bit": 6,
+                "value": 64,
+                "name": "DebugHost",
+                "description": "Debug host support (ESP32 only)"
+              },
+              {
+                "bit": 7,
+                "value": 128,
+                "name": "Debug",
+                "description": "Debug mode"
+              },
+              {
+                "bit": 8,
+                "value": 256,
+                "name": "DebugUI",
+                "description": "Debug UI support (ESP32 only)"
+              }
+            ]
+          }
+        }
+      },
+      "DeviceInfoResponse": {
+        "description": "Device information returned by the WLED device",
+        "type": "object",
+        "properties": {
+          "ver": {
+            "type": "string",
+            "description": "Version name",
+            "example": "0.14.0",
+            "readOnly": true
+          },
+          "vid": {
+            "type": "integer",
+            "format": "uint32",
+            "description": "Build ID (YYMMDDB, B = daily build index)",
+            "example": 2310130,
+            "readOnly": true
+          },
+          "cn": {
+            "type": "string",
+            "description": "Codename of the WLED version",
+            "example": "Kōsen",
+            "readOnly": true
+          },
+          "release": {
+            "type": "string",
+            "description": "Release information including build type and platform",
+            "example": "ESP32_Ethernet",
+            "readOnly": true
+          },
+          "leds": {
+            "type": "object",
+            "description": "Contains info about the LED setup",
+            "readOnly": true,
+            "properties": {
+              "count": {
+                "type": "integer",
+                "format": "uint16",
+                "minimum": 1,
+                "maximum": 1200,
+                "description": "Total LED count (will include virtual/nonexistent pixels in matrix)",
+                "readOnly": true
+              },
+              "pwr": {
+                "type": "integer",
+                "format": "uint16",
+                "minimum": 0,
+                "maximum": 65000,
+                "description": "Current LED power usage in milliamps as determined by the ABL (0 if ABL is disabled)",
+                "readOnly": true
+              },
+              "fps": {
+                "type": "integer",
+                "format": "uint16",
+                "description": "Refresh rate of the LED strip in frames per second",
+                "readOnly": true
+              },
+              "maxpwr": {
+                "type": "integer",
+                "format": "uint16",
+                "minimum": 0,
+                "maximum": 65000,
+                "description": "Maximum power budget in milliamps for the ABL. 0 if ABL is disabled",
+                "readOnly": true
+              },
+              "maxseg": {
+                "type": "integer",
+                "format": "uint8",
+                "minimum": 0,
+                "description": "Maximum number of segments supported by this version",
+                "readOnly": true
+              },
+              "seglc": {
+                "type": "array",
+                "description": "Per-segment virtual light capabilities",
+                "readOnly": true,
+                "items": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "readOnly": true
+                }
+              },
+              "lc": {
+                "type": "integer",
+                "format": "uint8",
+                "description": "Logical AND of all active segment's virtual light capabilities",
+                "readOnly": true
+              },
+              "matrix": {
+                "type": "object",
+                "description": "Dimensions of matrix (not included in all builds)",
+                "readOnly": true,
+                "properties": {
+                  "w": {
+                    "type": "integer",
+                    "format": "uint16",
+                    "description": "Max width",
+                    "readOnly": true
+                  },
+                  "h": {
+                    "type": "integer",
+                    "format": "uint16",
+                    "description": "Max height",
+                    "readOnly": true
+                  }
+                }
+              }
+            }
+          },
+          "str": {
+            "type": "boolean",
+            "description": "UIs which only have a single button for sync should toggle send+receive if this is true, only send otherwise",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Friendly name of the light. Intended for display in lists and titles",
+            "example": "WLED",
+            "readOnly": true
+          },
+          "udpport": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "The UDP port for realtime packets and WLED broadcast",
+            "example": 21324,
+            "readOnly": true
+          },
+          "live": {
+            "type": "boolean",
+            "description": "If true, the software is currently receiving realtime data via UDP or E1.31",
+            "readOnly": true
+          },
+          "liveseg": {
+            "type": "integer",
+            "format": "int16",
+            "description": "Main segment id if its active, -1 otherwise",
+            "minimum": -1,
+            "readOnly": true
+          },
+          "lm": {
+            "type": "string",
+            "description": "Info about the realtime data source (UDP, Hyperion, E1.31, etc.)",
+            "readOnly": true
+          },
+          "lip": {
+            "type": "string",
+            "description": "Realtime data source IP address",
+            "readOnly": true
+          },
+          "ws": {
+            "type": "integer",
+            "format": "int8",
+            "minimum": -1,
+            "maximum": 8,
+            "description": "Number of currently connected WebSockets clients. -1 indicates that WS is unsupported in this build",
+            "readOnly": true
+          },
+          "fxcount": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Number of effects included",
+            "readOnly": true
+          },
+          "palcount": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "Number of built-in palettes configured",
+            "readOnly": true
+          },
+          "cpalcount": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "Number of custom palettes",
+            "readOnly": true
+          },
+          "maps": {
+            "type": "array",
+            "description": "Available LED maps",
+            "readOnly": true,
+            "items": {
+              "type": "object",
+              "readOnly": true,
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "description": "Index of an available LED map",
+                  "readOnly": true
+                },
+                "n": {
+                  "type": "string",
+                  "description": "LED map name (only included in builds for hardware with sufficient processing power)",
+                  "readOnly": true
+                }
+              }
+            }
+          },
+          "wifi": {
+            "type": "object",
+            "description": "Info about WiFi connection",
+            "readOnly": true,
+            "properties": {
+              "bssid": {
+                "type": "string",
+                "description": "Current BSSID / MAC associated with the network",
+                "readOnly": true
+              },
+              "rssi": {
+                "type": "integer",
+                "format": "int64",
+                "description": "WiFi signal strength indicator",
+                "readOnly": true
+              },
+              "signal": {
+                "type": "integer",
+                "format": "uint8",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Relative signal quality of the current connection",
+                "readOnly": true
+              },
+              "channel": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 1,
+                "maximum": 14,
+                "description": "The current WiFi channel",
+                "readOnly": true
+              }
+            }
+          },
+          "fs": {
+            "type": "object",
+            "description": "Info about the embedded LittleFS filesystem (since 0.11.0)",
+            "readOnly": true,
+            "properties": {
+              "u": {
+                "type": "integer",
+                "format": "uint32",
+                "description": "Estimate of used filesystem space in kilobytes",
+                "readOnly": true
+              },
+              "t": {
+                "type": "integer",
+                "format": "uint32",
+                "description": "Total filesystem size in kilobytes",
+                "readOnly": true
+              },
+              "pmt": {
+                "type": "integer",
+                "format": "uint64",
+                "description": "Unix timestamp for the last modification to the presets.json file",
+                "readOnly": true
+              }
+            }
+          },
+          "ndc": {
+            "type": "integer",
+            "format": "int16",
+            "minimum": -1,
+            "maximum": 255,
+            "description": "Number of other WLED devices discovered on the network. -1 if Node discovery disabled",
+            "readOnly": true
+          },
+          "platform": {
+            "$ref": "#/components/schemas/PlatformSpecificInfo"
+          },
+          "freeheap": {
+            "type": "integer",
+            "format": "uint32",
+            "description": "Bytes of heap memory (RAM) currently available. Problematic if <10k",
+            "readOnly": true
+          },
+          "uptime": {
+            "type": "integer",
+            "format": "uint32",
+            "description": "Time since the last boot/reset in seconds",
+            "readOnly": true
+          },
+          "time": {
+            "type": "string",
+            "description": "The current time in human readable format",
+            "example": "1970-1-1, 00:00:06",
+            "readOnly": true
+          },
+          "brand": {
+            "type": "string",
+            "description": "The producer/vendor of the light. Always WLED for standard installations",
+            "example": "WLED",
+            "readOnly": true
+          },
+          "product": {
+            "type": "string",
+            "description": "The product name. Always FOSS for standard installations",
+            "example": "FOSS",
+            "readOnly": true
+          },
+          "mac": {
+            "type": "string",
+            "description": "The hexadecimal hardware MAC address of the light, lowercase and without colons",
+            "example": "a842e38d9828",
+            "readOnly": true
+          },
+          "ip": {
+            "type": "string",
+            "description": "The IP address of this instance. Empty string if not connected (since 0.13.0)",
+            "example": "192.168.1.40",
+            "readOnly": true
+          },
+          "clock": {
+            "type": "integer",
+            "description": "CPU frequency in MHz (ESP32 only)",
+            "example": 240,
+            "readOnly": true
+          },
+          "flash": {
+            "type": "integer",
+            "description": "Flash memory size in MB (ESP32 only)",
+            "example": 4,
+            "readOnly": true
+          }
+        }
+      },
+      "StateRequest": {
+        "type": "object",
+        "description": "State request object for POST /json/state. All properties are optional to allow partial updates. Only the properties you want to change need to be included. Properties not included will remain unchanged.\n",
+        "properties": {
+          "on": {
+            "type": "boolean",
+            "description": "On/Off state of the light",
+            "example": true
+          },
+          "bri": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 255,
+            "description": "Brightness of the light. Setting bri to 0 is supported but it is recommended to use the range 1-255 and use on: false to turn off.\n",
+            "example": 128
+          },
+          "transition": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Duration of the crossfade between different colors/brightness levels. One unit is 100ms, so a value of 4 results in a transition of 400ms.\n",
+            "example": 7
+          },
+          "tt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Similar to transition, but applies to just the current API call.\n",
+            "example": 4
+          },
+          "ps": {
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 65535,
+            "description": "ID of preset to apply. -1 indicates no preset.\n",
+            "example": 1
+          },
+          "psave": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 250,
+            "description": "Save current light config to specified preset slot.\n",
+            "example": 1
+          },
+          "pl": {
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 0,
+            "description": "ID of playlist. -1 is off and 0 is on.\n",
+            "example": -1
+          },
+          "nl": {
+            "$ref": "#/components/schemas/Nightlight"
+          },
+          "udpn": {
+            "$ref": "#/components/schemas/UdpSync"
+          },
+          "v": {
+            "type": "boolean",
+            "description": "If set to true, the response will contain the full JSON state object.\n",
+            "example": true
+          },
+          "rb": {
+            "type": "boolean",
+            "description": "If set to true, device will reboot immediately.\n",
+            "example": false
+          },
+          "live": {
+            "type": "boolean",
+            "description": "If set to true, enters realtime mode and blanks the LEDs.\n",
+            "example": false
+          },
+          "lor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2,
+            "description": "Live data override. 0 is off, 1 is override until live data ends, 2 is override until ESP reboot.\n",
+            "example": 0
+          },
+          "time": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Set module time to unix timestamp.\n",
+            "example": 1699123456
+          },
+          "mainseg": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Main Segment.\n",
+            "example": 0
+          },
+          "playlist": {
+            "$ref": "#/components/schemas/Playlist"
+          },
+          "seg": {
+            "type": "array",
+            "description": "Array of segment objects to update. Only segments included will be modified.\n",
+            "items": {
+              "$ref": "#/components/schemas/Segment"
+            }
+          }
+        },
+        "example": {
+          "on": true,
+          "bri": 128,
+          "transition": 7,
+          "seg": [
+            {
+              "id": 0,
+              "col": [
+                [
+                  255,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "fx": 1
+            }
+          ]
+        }
+      },
+      "AccessPointConfig": {
+        "description": "Information about the access point that the ESP hosts when enabled, or when connecting to other AP fails",
+        "type": "object",
+        "properties": {
+          "ssid": {
+            "type": "string",
+            "description": "SSID of local AP",
+            "nullable": true
+          },
+          "pskl": {
+            "type": "integer",
+            "description": "Length of AP password (password is wled1234 by default)",
+            "minimum": 0,
+            "nullable": true
+          },
+          "chan": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "2.4GHz WiFi AP channel (1-13)",
+            "minimum": 1,
+            "maximum": 13,
+            "nullable": true
+          },
+          "hide": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Hidden AP SSID flag (0 = visible, 1 = hidden)",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": true
+          },
+          "behav": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Access point behavior mode:\n* 0 = Open AP when no connection after boot\n* 1 = Open when no connection (either after boot or if connection is lost)\n* 2 = Always open\n* 3 = Only when button pressed for 6 sec\n* 4-9 = Reserved for future use\n",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "nullable": true,
+            "x-enumNames": [
+              "ApBehaviorBootNoConn",
+              "ApBehaviorNoConn",
+              "ApBehaviorAlways",
+              "ApBehaviorButtonOnly",
+              "RSVD1",
+              "RSVD2",
+              "RSVD3",
+              "RSVD4",
+              "RSVD5",
+              "RSVD6"
+            ]
+          },
+          "ip": {
+            "type": "array",
+            "description": "IP to host the website when on AP (default 4.3.2.1)",
+            "items": {
+              "type": "integer",
+              "format": "uint8",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "nullable": true
+          }
+        },
+        "required": [],
+        "example": {
+          "ssid": "WLED-AP",
+          "pskl": 8,
+          "chan": 1,
+          "hide": 0,
+          "behav": 0,
+          "ip": [
+            4,
+            3,
+            2,
+            1
+          ]
+        }
+      },
+      "DefaultConfig": {
+        "description": "Default settings for WLED device after power-up",
+        "type": "object",
+        "properties": {
+          "ps": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Save preset to load after power-up (0 = no preset, 1-250 = preset number)",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": true
+          },
+          "on": {
+            "type": "boolean",
+            "description": "Turn on LEDs at power-up. If false, LEDs will be off after boot regardless of preset.",
+            "nullable": true
+          },
+          "bri": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Default brightness to use after power-up (0-255). If 0 and turnOnAtBoot is true, brightness will be set to 128.",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": true
+          }
+        },
+        "required": [],
+        "example": {
+          "ps": 0,
+          "on": true,
+          "bri": 128
+        }
+      },
+      "DmxConfig": {
+        "description": "DMX configuration settings (only included in some WLED builds)",
+        "type": "object",
+        "properties": {
+          "chan": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Number of channels per fixture",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": true
+          },
+          "gap": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "Gap between fixtures. Makes addressing easier because you don't have to memorize odd numbers when climbing up onto a rig.",
+            "minimum": 0,
+            "maximum": 65535,
+            "nullable": true
+          },
+          "start": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "Start address of the first fixture",
+            "minimum": 0,
+            "maximum": 65535,
+            "nullable": true
+          },
+          "start-led": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "LED from which DMX fixtures start",
+            "minimum": 0,
+            "maximum": 65535,
+            "nullable": true
+          },
+          "fixmap": {
+            "type": "array",
+            "description": "Fixture map. Assigns the different channels to different functions. See wled21_dmx.ino for more information.",
+            "items": {
+              "type": "integer",
+              "format": "uint8",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "minItems": 16,
+            "maxItems": 16,
+            "nullable": true
+          },
+          "e131proxy": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "Output this E1.31 (sACN) / ArtNet universe via MAX485 (0 = disabled)",
+            "minimum": 0,
+            "maximum": 65535,
+            "nullable": true
+          }
+        },
+        "required": [],
+        "example": {
+          "chan": 3,
+          "gap": 10,
+          "start": 1,
+          "start-led": 0,
+          "fixmap": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "e131proxy": 0
+        }
+      },
+      "EthernetConfig": {
+        "description": "Ethernet configuration settings",
+        "type": "object",
+        "properties": {
+          "relay": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Type of ethernet board/module.\n- `0`: WledEthNone\n- `1`: WledEthWt32Eth01\n- `2`: WledEthEsp32Poe\n- `3`: WledEthWesp32\n- `4`: WledEthQuinled\n- `5`: WledEthTwilightlord\n- `6`: WledEthEsp32deux\n- `7`: WledEthEsp32ethkitve\n- `8`: WledEthQuinledOcta\n- `9`: WledEthAbcwledv43eth\n- `10`: WledEthSerg74\n- `11`-`18`: Reserved\n",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18
+            ],
+            "nullable": true,
+            "x-enumNames": [
+              "WledEthNone",
+              "WledEthWt32Eth01",
+              "WledEthEsp32Poe",
+              "WledEthWesp32",
+              "WledEthQuinled",
+              "WledEthTwilightlord",
+              "WledEthEsp32deux",
+              "WledEthEsp32ethkitve",
+              "WledEthQuinledOcta",
+              "WledEthAbcwledv43eth",
+              "WledEthSerg74",
+              "RSVD1",
+              "RSVD2",
+              "RSVD3",
+              "RSVD4",
+              "RSVD5",
+              "RSVD6",
+              "RSVD7",
+              "RSVD8"
+            ]
+          },
+          "pin": {
+            "type": "array",
+            "description": "Pin configuration for the ethernet module",
+            "items": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "nullable": true
+          }
+        },
+        "required": [],
+        "example": {
+          "relay": 1,
+          "pin": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      },
+      "LedConfig": {
+        "description": "LED configuration settings",
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "Total length (no longer read as of WLED 14.0, but provided for compatibility on downgrade)",
+            "minimum": 0,
+            "maximum": 65535,
+            "nullable": true
+          },
+          "maxpwr": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "Maximum power in milliamps",
+            "minimum": 0,
+            "maximum": 65535,
+            "nullable": true
+          },
+          "ledma": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Milliamps per LED",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": true
+          },
+          "cct": {
+            "type": "boolean",
+            "description": "CCT color correction of RGB color",
+            "nullable": true
+          },
+          "cr": {
+            "type": "boolean",
+            "description": "CCT is calculated from RGB instead of using seg.cct",
+            "nullable": true
+          },
+          "ic": {
+            "type": "boolean",
+            "description": "Individual LED control",
+            "nullable": true
+          },
+          "cb": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "CCT Blending",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": true
+          },
+          "fps": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Target FPS",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": true
+          },
+          "rgbwm": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Global auto white mode override (255 = disabled, per-bus setting is used)",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": true
+          },
+          "ld": {
+            "type": "boolean",
+            "description": "Use Global LED Buffer",
+            "nullable": true
+          },
+          "matrix": {
+            "type": "object",
+            "description": "2D WLED matrix configuration",
+            "nullable": true,
+            "properties": {
+              "mpc": {
+                "type": "integer",
+                "format": "uint8",
+                "description": "Number of panels (strip.panels in WLED source)",
+                "minimum": 0,
+                "maximum": 255,
+                "nullable": true
+              },
+              "panels": {
+                "type": "array",
+                "description": "Panel configurations",
+                "nullable": true,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "b": {
+                      "type": "boolean",
+                      "description": "Starts at bottom",
+                      "nullable": true
+                    },
+                    "r": {
+                      "type": "boolean",
+                      "description": "Starts on right",
+                      "nullable": true
+                    },
+                    "v": {
+                      "type": "boolean",
+                      "description": "Is vertical",
+                      "nullable": true
+                    },
+                    "s": {
+                      "type": "boolean",
+                      "description": "Is serpentine",
+                      "nullable": true
+                    },
+                    "x": {
+                      "type": "integer",
+                      "format": "uint16",
+                      "description": "X offset relative to the top left of matrix in LEDs",
+                      "minimum": 0,
+                      "maximum": 65535,
+                      "nullable": true
+                    },
+                    "y": {
+                      "type": "integer",
+                      "format": "uint16",
+                      "description": "Y offset relative to the top left of matrix in LEDs",
+                      "minimum": 0,
+                      "maximum": 65535,
+                      "nullable": true
+                    },
+                    "h": {
+                      "type": "integer",
+                      "format": "uint8",
+                      "description": "Height of the panel",
+                      "minimum": 0,
+                      "maximum": 255,
+                      "nullable": true
+                    },
+                    "w": {
+                      "type": "integer",
+                      "format": "uint8",
+                      "description": "Width of the panel",
+                      "minimum": 0,
+                      "maximum": 255,
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "ins": {
+            "type": "array",
+            "description": "WLED bus configurations",
+            "nullable": true,
+            "items": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "integer",
+                  "format": "uint16",
+                  "description": "Start index",
+                  "minimum": 0,
+                  "maximum": 65535,
+                  "nullable": true
+                },
+                "len": {
+                  "type": "integer",
+                  "format": "uint16",
+                  "description": "Length",
+                  "minimum": 0,
+                  "maximum": 65535,
+                  "nullable": true
+                },
+                "pin": {
+                  "type": "array",
+                  "description": "List of pins",
+                  "items": {
+                    "type": "integer",
+                    "format": "uint8",
+                    "minimum": 0,
+                    "maximum": 255
+                  },
+                  "nullable": true
+                },
+                "order": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "description": "Color order",
+                  "minimum": 0,
+                  "maximum": 255,
+                  "nullable": true
+                },
+                "rev": {
+                  "type": "boolean",
+                  "description": "Is reversed",
+                  "nullable": true
+                },
+                "skip": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "description": "Number of LEDs to skip",
+                  "minimum": 0,
+                  "maximum": 255,
+                  "nullable": true
+                },
+                "type": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "description": "Light type",
+                  "enum": [
+                    0,
+                    1,
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23,
+                    24,
+                    25,
+                    26,
+                    29,
+                    30,
+                    31,
+                    40,
+                    41,
+                    42,
+                    43,
+                    44,
+                    45,
+                    50,
+                    51,
+                    52,
+                    53,
+                    54,
+                    80,
+                    81,
+                    82,
+                    88,
+                    89,
+                    90,
+                    91,
+                    92,
+                    93,
+                    94,
+                    95,
+                    96
+                  ],
+                  "x-enumNames": [
+                    "TYPE_NONE",
+                    "TYPE_RESERVED",
+                    "TYPE_WS2812_1CH",
+                    "TYPE_WS2812_1CH_X3",
+                    "TYPE_WS2812_2CH_X3",
+                    "TYPE_WS2812_WWA",
+                    "TYPE_WS2812_RGB",
+                    "TYPE_GS8608",
+                    "TYPE_WS2811_400KHZ",
+                    "TYPE_TM1829",
+                    "TYPE_UCS8903",
+                    "TYPE_UCS8904",
+                    "TYPE_SK6812_RGBW",
+                    "TYPE_TM1814",
+                    "TYPE_ONOFF",
+                    "TYPE_ANALOG_1CH",
+                    "TYPE_ANALOG_2CH",
+                    "TYPE_ANALOG_3CH",
+                    "TYPE_ANALOG_4CH",
+                    "TYPE_ANALOG_5CH",
+                    "TYPE_WS2801",
+                    "TYPE_APA102",
+                    "TYPE_LPD8806",
+                    "TYPE_P9813",
+                    "TYPE_LPD6803",
+                    "TYPE_NET_DDP_RGB",
+                    "TYPE_NET_E131_RGB",
+                    "TYPE_NET_ARTNET_RGB",
+                    "TYPE_NET_DDP_RGBW",
+                    "RSVD1",
+                    "RSVD2",
+                    "RSVD3",
+                    "RSVD4",
+                    "RSVD5",
+                    "RSVD6",
+                    "RSVD7",
+                    "RSVD8"
+                  ],
+                  "nullable": true
+                },
+                "ref": {
+                  "type": "boolean",
+                  "description": "Is Off Refresh Required",
+                  "nullable": true
+                },
+                "rgbwm": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "description": "Auto White Mode",
+                  "minimum": 0,
+                  "maximum": 255,
+                  "nullable": true
+                },
+                "freq": {
+                  "type": "integer",
+                  "format": "uint16",
+                  "description": "Frequency",
+                  "minimum": 0,
+                  "maximum": 65535,
+                  "nullable": true
+                },
+                "maxpwr": {
+                  "type": "integer",
+                  "format": "uint16",
+                  "description": "Maximum power in milliamps for this bus",
+                  "minimum": 0,
+                  "maximum": 65535,
+                  "nullable": true
+                },
+                "ledma": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "description": "Milliamps per LED for this bus",
+                  "minimum": 0,
+                  "maximum": 255,
+                  "nullable": true
+                }
+              }
+            }
+          }
+        },
+        "required": [],
+        "example": {
+          "total": 30,
+          "maxpwr": 850,
+          "ledma": 0,
+          "cct": false,
+          "cr": false,
+          "ic": false,
+          "cb": 0,
+          "fps": 42,
+          "rgbwm": 255,
+          "ld": true,
+          "ins": [
+            {
+              "start": 0,
+              "len": 30,
+              "pin": [
+                16
+              ],
+              "order": 0,
+              "rev": false,
+              "skip": 0,
+              "type": 22,
+              "ref": false,
+              "rgbwm": 0,
+              "freq": 0,
+              "maxpwr": 850,
+              "ledma": 55
+            }
+          ]
+        }
+      },
+      "ColorOrderMap": {
+        "type": "object",
+        "description": "Color order mapping for LED segments",
+        "properties": {
+          "start": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "Start index"
+          },
+          "len": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "Length"
+          },
+          "order": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Color order"
+          }
+        },
+        "example": {
+          "start": 0,
+          "len": 144,
+          "order": 0
+        }
+      },
+      "ButtonConfig": {
+        "type": "object",
+        "description": "Button configuration",
+        "properties": {
+          "max": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Maximum number of buttons (not actually used)",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": true
+          },
+          "pull": {
+            "type": "boolean",
+            "description": "Pull-up/down configuration",
+            "nullable": true
+          },
+          "ins": {
+            "type": "array",
+            "description": "Button input configurations",
+            "nullable": true,
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "description": "Button type",
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14
+                  ],
+                  "x-enumNames": [
+                    "BTN_TYPE_NONE",
+                    "BTN_TYPE_RESERVED",
+                    "BTN_TYPE_PUSH",
+                    "BTN_TYPE_PUSH_ACT_HIGH",
+                    "BTN_TYPE_SWITCH",
+                    "BTN_TYPE_PIR_SENSOR",
+                    "BTN_TYPE_TOUCH",
+                    "BTN_TYPE_ANALOG",
+                    "BTN_TYPE_ANALOG_INVERTED",
+                    "RSVD1",
+                    "RSVD2",
+                    "RSVD3",
+                    "RSVD4",
+                    "RSVD5",
+                    "RSVD6"
+                  ],
+                  "nullable": true
+                },
+                "pin": {
+                  "type": "array",
+                  "description": "Button pins",
+                  "items": {
+                    "type": "integer",
+                    "format": "int8",
+                    "minimum": -128,
+                    "maximum": 127
+                  },
+                  "nullable": true
+                },
+                "macros": {
+                  "type": "array",
+                  "description": "Button macros [short press, long press, double press]",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "integer",
+                    "format": "uint8",
+                    "description": "Preset to apply (0 for default behavior)",
+                    "minimum": 0,
+                    "maximum": 255,
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          },
+          "tt": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Touch threshold",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": true
+          },
+          "mqtt": {
+            "type": "boolean",
+            "description": "Publish button events to MQTT",
+            "example": false
+          }
+        },
+        "example": {
+          "mqtt": false
+        }
+      },
+      "InfraredConfig": {
+        "type": "object",
+        "description": "Infrared receiver configuration",
+        "properties": {
+          "pin": {
+            "type": "integer",
+            "format": "int8",
+            "description": "IR receiver pin"
+          },
+          "type": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "IR receiver type"
+          },
+          "sel": {
+            "type": "boolean",
+            "description": "Apply IR to all selected segments"
+          }
+        },
+        "example": {
+          "pin": 4,
+          "type": 1,
+          "sel": true
+        }
+      },
+      "RelayConfig": {
+        "type": "object",
+        "description": "Relay configuration",
+        "properties": {
+          "pin": {
+            "type": "integer",
+            "format": "int8",
+            "description": "Relay pin"
+          },
+          "rev": {
+            "type": "boolean",
+            "description": "Reverse/negate output"
+          },
+          "odrain": {
+            "type": "boolean",
+            "description": "Use open drain output"
+          }
+        },
+        "example": {
+          "pin": -1,
+          "rev": false,
+          "odrain": false
+        }
+      },
+      "HardwareConfig": {
+        "description": "Hardware configuration settings",
+        "type": "object",
+        "properties": {
+          "led": {
+            "$ref": "#/components/schemas/LedConfig"
+          },
+          "com": {
+            "type": "array",
+            "description": "List of color order maps",
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/ColorOrderMap"
+            }
+          },
+          "btn": {
+            "$ref": "#/components/schemas/ButtonConfig"
+          },
+          "ir": {
+            "$ref": "#/components/schemas/InfraredConfig"
+          },
+          "relay": {
+            "$ref": "#/components/schemas/RelayConfig"
+          },
+          "baud": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "Baud rate divided by 100",
+            "minimum": 0,
+            "maximum": 65535,
+            "nullable": true
+          },
+          "if": {
+            "type": "object",
+            "description": "Interface configuration",
+            "nullable": true,
+            "properties": {
+              "i2c-pin": {
+                "type": "array",
+                "description": "I2C pins [SDA, SCL]",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "integer",
+                  "format": "int8",
+                  "minimum": -128,
+                  "maximum": 127
+                },
+                "nullable": true
+              },
+              "spi-pin": {
+                "type": "array",
+                "description": "SPI pins [MOSI, SCLK, MISO]",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "integer",
+                  "format": "int8",
+                  "minimum": -128,
+                  "maximum": 127
+                },
+                "nullable": true
+              }
+            }
+          }
+        },
+        "required": [],
+        "example": {
+          "led": {
+            "total": 30,
+            "maxpwr": 850,
+            "ledma": 0,
+            "cct": false,
+            "cr": false,
+            "ic": false,
+            "cb": 0,
+            "fps": 42,
+            "rgbwm": 255,
+            "ld": true,
+            "ins": [
+              {
+                "start": 0,
+                "len": 30,
+                "pin": [
+                  16
+                ],
+                "order": 0,
+                "rev": false,
+                "skip": 0,
+                "type": 22,
+                "ref": false,
+                "rgbwm": 0,
+                "freq": 0,
+                "maxpwr": 850,
+                "ledma": 55
+              }
+            ]
+          },
+          "com": [],
+          "btn": {
+            "max": 4,
+            "pull": true,
+            "tt": 32,
+            "mqtt": false,
+            "ins": [
+              {
+                "type": 2,
+                "pin": [
+                  0
+                ],
+                "macros": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "type": 0,
+                "pin": [
+                  -1
+                ],
+                "macros": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "type": 0,
+                "pin": [
+                  0
+                ],
+                "macros": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "type": 0,
+                "pin": [
+                  0
+                ],
+                "macros": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          "ir": {
+            "pin": -1,
+            "type": 0,
+            "sel": true
+          },
+          "relay": {
+            "pin": -1,
+            "rev": false,
+            "odrain": false
+          },
+          "baud": 1152,
+          "if": {
+            "i2c-pin": [
+              -1,
+              -1
+            ],
+            "spi-pin": [
+              -1,
+              -1,
+              -1
+            ]
+          }
+        }
+      },
+      "DeviceIdentification": {
+        "description": "Device identification and naming configuration",
+        "type": "object",
+        "properties": {
+          "mdns": {
+            "type": "string",
+            "description": "mDNS address for device discovery (*.local, defaults to wledXXXXXX if not set)",
+            "maxLength": 32,
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Server description/device name (used for MQTT, Home Assistant, and web interface)",
+            "maxLength": 32,
+            "nullable": true
+          },
+          "inv": {
+            "type": "string",
+            "description": "Alexa invocation name; speech control name of device. Choose something voice-to-text can understand. Only used if Alexa is enabled.",
+            "maxLength": 32,
+            "nullable": true
+          },
+          "sui": {
+            "type": "boolean",
+            "description": "Simplified UI mode - reduces UI complexity for basic users",
+            "nullable": true
+          }
+        },
+        "required": [],
+        "example": {
+          "mdns": "wled.local",
+          "name": "WLED Device",
+          "inv": "living room light",
+          "sui": false
+        }
+      },
+      "SyncConfig": {
+        "description": "WLED sync configuration",
+        "type": "object",
+        "properties": {
+          "port0": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "WLED notifier default port",
+            "minimum": 0,
+            "maximum": 65535,
+            "nullable": true
+          },
+          "port1": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "WLED notifier supplemental port",
+            "minimum": 0,
+            "maximum": 65535,
+            "nullable": true
+          },
+          "espnow": {
+            "type": "boolean",
+            "description": "Use ESP-NOW for synchronization",
+            "nullable": true
+          },
+          "recv": {
+            "type": "object",
+            "description": "WLED notifier receive configuration",
+            "nullable": true,
+            "properties": {
+              "bri": {
+                "type": "boolean",
+                "description": "Apply brightness from incoming notifications",
+                "nullable": true
+              },
+              "col": {
+                "type": "boolean",
+                "description": "Apply color",
+                "nullable": true
+              },
+              "fx": {
+                "type": "boolean",
+                "description": "Apply effects setup",
+                "nullable": true
+              },
+              "pal": {
+                "type": "boolean",
+                "description": "Apply palette",
+                "nullable": true
+              },
+              "grp": {
+                "type": "integer",
+                "format": "uint8",
+                "description": "Sync receive groups this instance belongs to (bit mapped)",
+                "minimum": 0,
+                "maximum": 255,
+                "nullable": true
+              },
+              "seg": {
+                "type": "boolean",
+                "description": "Apply segment options",
+                "nullable": true
+              },
+              "sb": {
+                "type": "boolean",
+                "description": "Apply segment bounds (start, stop, offset)",
+                "nullable": true
+              }
+            }
+          },
+          "send": {
+            "type": "object",
+            "description": "WLED notifier send configuration",
+            "nullable": true,
+            "properties": {
+              "en": {
+                "type": "boolean",
+                "description": "Enable sending notifications",
+                "nullable": true
+              },
+              "dir": {
+                "type": "boolean",
+                "description": "Send notification if change via UI or HTTP API",
+                "nullable": true
+              },
+              "btn": {
+                "type": "boolean",
+                "description": "Send if updated by button or infrared remote",
+                "nullable": true
+              },
+              "va": {
+                "type": "boolean",
+                "description": "Send notification if updated via Alexa",
+                "nullable": true
+              },
+              "hue": {
+                "type": "boolean",
+                "description": "Send notification if Hue light changes",
+                "nullable": true
+              },
+              "grp": {
+                "type": "integer",
+                "format": "uint8",
+                "description": "Sync groups this instance syncs (bit mapped)",
+                "minimum": 0,
+                "maximum": 255,
+                "nullable": true
+              },
+              "ret": {
+                "type": "integer",
+                "format": "uint8",
+                "description": "Number of times a UDP sync message is retransmitted. Increase to increase reliability",
+                "minimum": 0,
+                "maximum": 255,
+                "nullable": true
+              }
+            }
+          }
+        },
+        "required": [],
+        "example": {
+          "port0": 21324,
+          "port1": 65506,
+          "espnow": false,
+          "recv": {
+            "bri": true,
+            "col": true,
+            "fx": true,
+            "pal": true,
+            "grp": 1,
+            "seg": false,
+            "sb": false
+          },
+          "send": {
+            "en": false,
+            "dir": false,
+            "btn": false,
+            "va": false,
+            "hue": true,
+            "grp": 1,
+            "ret": 0
+          }
+        }
+      },
+      "NodesConfig": {
+        "description": "Node configuration",
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "boolean",
+            "description": "Node List Enabled",
+            "nullable": true
+          },
+          "bcast": {
+            "type": "boolean",
+            "description": "Node Broadcast Enabled",
+            "nullable": true
+          }
+        },
+        "required": [],
+        "example": {
+          "list": true,
+          "bcast": true
+        }
+      },
+      "LiveConfig": {
+        "description": "Live data configuration",
+        "type": "object",
+        "properties": {
+          "en": {
+            "type": "boolean",
+            "description": "Receive UDP realtime",
+            "nullable": true
+          },
+          "mso": {
+            "type": "boolean",
+            "description": "Use Main Segment Only",
+            "nullable": true
+          },
+          "rlm": {
+            "type": "boolean",
+            "description": "Realtime respect LED maps",
+            "nullable": true
+          },
+          "port": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "DMX in port. E1.31 default is 5568, Art-Net is 6454",
+            "minimum": 0,
+            "maximum": 65535,
+            "nullable": true
+          },
+          "mc": {
+            "type": "boolean",
+            "description": "Multicast or unicast mode",
+            "nullable": true
+          },
+          "dmx": {
+            "type": "object",
+            "description": "DMX configuration",
+            "nullable": true,
+            "properties": {
+              "uni": {
+                "type": "integer",
+                "format": "uint16",
+                "description": "Settings for E1.31 (sACN) protocol (only DMX_MODE_MULTIPLE_* can span over consecutive universes)",
+                "minimum": 0,
+                "maximum": 65535,
+                "nullable": true
+              },
+              "seqskip": {
+                "type": "boolean",
+                "description": "Freeze instead of flickering",
+                "nullable": true
+              },
+              "e131prio": {
+                "type": "integer",
+                "format": "uint8",
+                "description": "E1.31 port priority (if != 0 priority handling is active)",
+                "minimum": 0,
+                "maximum": 255,
+                "nullable": true
+              },
+              "addr": {
+                "type": "integer",
+                "format": "uint16",
+                "description": "DMX start address of fixture, a.k.a. first Channel [for E1.31 (sACN) protocol]",
+                "minimum": 0,
+                "maximum": 65535,
+                "nullable": true
+              },
+              "dss": {
+                "type": "integer",
+                "format": "uint16",
+                "description": "DMX channel spacing; Number of void/unused channels between each segments DMX channels",
+                "minimum": 0,
+                "maximum": 65535,
+                "nullable": true
+              },
+              "mode": {
+                "type": "integer",
+                "format": "uint8",
+                "description": "DMX mode",
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16
+                ],
+                "x-enumNames": [
+                  "DMX_MODE_DISABLED",
+                  "DMX_MODE_SINGLE_RGB",
+                  "DMX_MODE_SINGLE_DRGB",
+                  "DMX_MODE_EFFECT",
+                  "DMX_MODE_MULTIPLE_RGB",
+                  "DMX_MODE_MULTIPLE_DRGB",
+                  "DMX_MODE_MULTIPLE_RGBW",
+                  "DMX_MODE_EFFECT_W",
+                  "DMX_MODE_EFFECT_SEGMENT",
+                  "DMX_MODE_EFFECT_SEGMENT_W",
+                  "DMX_MODE_PRESET",
+                  "RSVD1",
+                  "RSVD2",
+                  "RSVD3",
+                  "RSVD4",
+                  "RSVD5",
+                  "RSVD6"
+                ],
+                "nullable": true
+              }
+            }
+          },
+          "timeout": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "(ms timeout of realtime mode before returning to normal mode) / 100",
+            "minimum": 0,
+            "maximum": 65535,
+            "nullable": true
+          },
+          "maxbri": {
+            "type": "boolean",
+            "description": "Enable to force max brightness if source has very dark colors that would be black",
+            "nullable": true
+          },
+          "no-gc": {
+            "type": "boolean",
+            "description": "Disable gamma correction; activate if gamma correction is handled by the source",
+            "nullable": true
+          },
+          "offset": {
+            "type": "integer",
+            "format": "uint32",
+            "description": "Realtime LED offset",
+            "minimum": 0,
+            "maximum": 4294967295,
+            "nullable": true
+          }
+        },
+        "required": [],
+        "example": {
+          "en": true,
+          "mso": false,
+          "rlm": true,
+          "port": 5568,
+          "mc": false,
+          "dmx": {
+            "uni": 1,
+            "seqskip": false,
+            "e131prio": 0,
+            "addr": 1,
+            "dss": 0,
+            "mode": 4
+          },
+          "timeout": 25,
+          "maxbri": false,
+          "no-gc": true,
+          "offset": 0
+        }
+      },
+      "VoiceAssistantConfig": {
+        "description": "Voice Assistant configuration",
+        "type": "object",
+        "properties": {
+          "alexa": {
+            "type": "boolean",
+            "description": "Enable device discovery by Amazon Echo",
+            "nullable": true
+          },
+          "macros": {
+            "type": "array",
+            "description": "Alexa macros [macroAlexaOn, macroAlexaOff]",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "integer",
+              "format": "uint8",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "nullable": true
+          },
+          "p": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Number of presets to expose to Alexa, starting from preset 1, up to 9",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": true
+          }
+        },
+        "required": [],
+        "example": {
+          "alexa": true,
+          "macros": [
+            1,
+            2
+          ],
+          "p": 9
+        }
+      },
+      "MqttConfig": {
+        "description": "MQTT configuration",
+        "type": "object",
+        "properties": {
+          "en": {
+            "type": "boolean",
+            "description": "MQTT enabled",
+            "nullable": true
+          },
+          "broker": {
+            "type": "string",
+            "description": "Both domains and IPs should work (no SSL)",
+            "nullable": true
+          },
+          "port": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "MQTT port",
+            "minimum": 0,
+            "maximum": 65535,
+            "nullable": true
+          },
+          "user": {
+            "type": "string",
+            "description": "Optional username for MQTT auth",
+            "nullable": true
+          },
+          "pskl": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Optional length of password for MQTT auth",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": true
+          },
+          "cid": {
+            "type": "string",
+            "description": "Override the client ID",
+            "nullable": true
+          },
+          "rtn": {
+            "type": "boolean",
+            "description": "Retain brightness and color",
+            "nullable": true
+          },
+          "topics": {
+            "type": "object",
+            "description": "MQTT topics configuration",
+            "nullable": true,
+            "properties": {
+              "device": {
+                "type": "string",
+                "description": "Main MQTT topic (individual per device, default is wled/mac)",
+                "nullable": true
+              },
+              "group": {
+                "type": "string",
+                "description": "Second MQTT topic (for example to group devices)",
+                "nullable": true
+              }
+            }
+          }
+        },
+        "required": [],
+        "example": {
+          "en": true,
+          "broker": "mqtt.example.com",
+          "port": 1883,
+          "user": "wled",
+          "pskl": 4,
+          "cid": "wled-living-room",
+          "rtn": true,
+          "topics": {
+            "device": "wled/living-room",
+            "group": "wled/all"
+          }
+        }
+      },
+      "HueConfig": {
+        "description": "Philips Hue configuration",
+        "type": "object",
+        "properties": {
+          "en": {
+            "type": "boolean",
+            "description": "Poll hue bridge for light state",
+            "nullable": true
+          },
+          "id": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "ID of hue lamp to sync to. Find the ID in the hue app (\"about\" section)",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": true
+          },
+          "iv": {
+            "type": "integer",
+            "format": "uint16",
+            "description": "(low values (< 1sec) may cause lag but offer quicker response) / 100",
+            "minimum": 0,
+            "maximum": 65535,
+            "nullable": true
+          },
+          "recv": {
+            "type": "object",
+            "description": "Hue receiver configuration",
+            "nullable": true,
+            "properties": {
+              "on": {
+                "type": "boolean",
+                "description": "Hue Apply On Off",
+                "nullable": true
+              },
+              "bri": {
+                "type": "boolean",
+                "description": "Hue Apply Bri",
+                "nullable": true
+              },
+              "col": {
+                "type": "boolean",
+                "description": "Hue Apply Color",
+                "nullable": true
+              }
+            }
+          },
+          "ip": {
+            "type": "array",
+            "description": "Hue bridge IP address",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "integer",
+              "format": "uint8",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "nullable": true
+          }
+        },
+        "required": [],
+        "example": {
+          "en": true,
+          "id": 1,
+          "iv": 2500,
+          "recv": {
+            "on": true,
+            "bri": true,
+            "col": true
+          },
+          "ip": [
+            192,
+            168,
+            1,
+            101
+          ]
+        }
+      },
+      "NtpConfig": {
+        "description": "NTP configuration",
+        "type": "object",
+        "properties": {
+          "en": {
+            "type": "boolean",
+            "description": "Get internet time. Only required if you use clock overlays or time-activated macros",
+            "nullable": true
+          },
+          "host": {
+            "type": "string",
+            "description": "NTP server to use",
+            "nullable": true
+          },
+          "tz": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Timezone ID. Refer to timezones array in wled10_ntp.ino",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              255
+            ],
+            "x-enumNames": [
+              "TZ_UTC",
+              "TZ_UK",
+              "TZ_EUROPE_CENTRAL",
+              "TZ_EUROPE_EASTERN",
+              "TZ_US_EASTERN",
+              "TZ_US_CENTRAL",
+              "TZ_US_MOUNTAIN",
+              "TZ_US_ARIZONA",
+              "TZ_US_PACIFIC",
+              "TZ_CHINA",
+              "TZ_JAPAN",
+              "TZ_AUSTRALIA_EASTERN",
+              "TZ_NEW_ZEALAND",
+              "TZ_NORTH_KOREA",
+              "TZ_INDIA",
+              "TZ_SASKACHEWAN",
+              "TZ_AUSTRALIA_NORTHERN",
+              "TZ_AUSTRALIA_SOUTHERN",
+              "TZ_HAWAII",
+              "TZ_NOVOSIBIRSK",
+              "TZ_ANCHORAGE",
+              "TZ_MX_CENTRAL",
+              "TZ_PAKISTAN",
+              "TZ_RSVD1",
+              "TZ_RSVD2",
+              "TZ_RSVD3",
+              "TZ_RSVD4",
+              "TZ_RSVD5",
+              "TZ_RSVD6",
+              "TZ_INIT"
+            ],
+            "nullable": true
+          },
+          "offset": {
+            "type": "integer",
+            "format": "uint32",
+            "description": "Seconds to offset from UTC before timezone calculation",
+            "minimum": 0,
+            "maximum": 4294967295,
+            "nullable": true
+          },
+          "ampm": {
+            "type": "boolean",
+            "description": "Use AM/PM; 12h/24h clock format",
+            "nullable": true
+          },
+          "ln": {
+            "type": "number",
+            "format": "double",
+            "description": "Longitude",
+            "nullable": true
+          },
+          "lt": {
+            "type": "number",
+            "format": "double",
+            "description": "Latitude",
+            "nullable": true
+          }
+        },
+        "required": [],
+        "example": {
+          "en": true,
+          "host": "pool.ntp.org",
+          "tz": 0,
+          "offset": 0,
+          "ampm": false,
+          "ln": 0,
+          "lt": 0
+        }
+      },
+      "InterfaceConfig": {
+        "description": "Interface configuration settings for various protocols and services",
+        "type": "object",
+        "properties": {
+          "sync": {
+            "$ref": "#/components/schemas/SyncConfig"
+          },
+          "nodes": {
+            "$ref": "#/components/schemas/NodesConfig"
+          },
+          "live": {
+            "$ref": "#/components/schemas/LiveConfig"
+          },
+          "va": {
+            "$ref": "#/components/schemas/VoiceAssistantConfig"
+          },
+          "mqtt": {
+            "$ref": "#/components/schemas/MqttConfig"
+          },
+          "hue": {
+            "$ref": "#/components/schemas/HueConfig"
+          },
+          "ntp": {
+            "$ref": "#/components/schemas/NtpConfig"
+          }
+        },
+        "required": [],
+        "example": {
+          "sync": {
+            "port0": 21324,
+            "port1": 65506,
+            "espnow": false,
+            "recv": {
+              "bri": true,
+              "col": true,
+              "fx": true,
+              "pal": true,
+              "grp": 1,
+              "seg": false,
+              "sb": false
+            },
+            "send": {
+              "en": false,
+              "dir": false,
+              "btn": false,
+              "va": false,
+              "hue": true,
+              "grp": 1,
+              "ret": 0
+            }
+          },
+          "nodes": {
+            "list": true,
+            "bcast": true
+          },
+          "live": {
+            "en": true,
+            "mso": false,
+            "rlm": true,
+            "port": 5568,
+            "mc": false,
+            "dmx": {
+              "uni": 1,
+              "seqskip": false,
+              "e131prio": 0,
+              "addr": 1,
+              "dss": 0,
+              "mode": 1
+            },
+            "timeout": 25,
+            "maxbri": true,
+            "no-gc": false,
+            "offset": 0
+          },
+          "va": {
+            "alexa": true,
+            "macros": [
+              0,
+              0
+            ],
+            "p": 1
+          },
+          "mqtt": {
+            "en": false,
+            "broker": "",
+            "port": 1883,
+            "user": "",
+            "pskl": 0,
+            "cid": "",
+            "rtn": true,
+            "topics": {
+              "device": "wled/device",
+              "group": "wled/all"
+            }
+          },
+          "hue": {
+            "en": false,
+            "id": 1,
+            "iv": 10,
+            "recv": {
+              "on": true,
+              "bri": true,
+              "col": true
+            },
+            "ip": [
+              192,
+              168,
+              1,
+              100
+            ]
+          },
+          "ntp": {
+            "en": true,
+            "host": "pool.ntp.org",
+            "tz": 0,
+            "offset": 0,
+            "ampm": false,
+            "ln": 0,
+            "lt": 0
+          }
+        }
+      },
+      "GammaCorrection": {
+        "type": "object",
+        "description": "Gamma correction settings for brightness, color, and value adjustments. Gamma correction helps create more perceptually uniform brightness curves and color transitions for better visual appearance.\n",
+        "properties": {
+          "bri": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 5,
+            "description": "Brightness gamma correction factor. Higher values create more contrast between low and high brightness levels. Typical values range from 1.0 to 3.0.\n",
+            "example": 2.8
+          },
+          "col": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 5,
+            "description": "Color gamma correction factor. Adjusts the gamma curve for color channels to improve color reproduction. Typical values range from 1.0 to 3.0.\n",
+            "example": 2.8
+          },
+          "val": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 5,
+            "description": "Value (luminance) gamma correction factor. Controls the overall perceived brightness curve. A value of 1.0 means no gamma correction.\n",
+            "example": 1
+          }
+        },
+        "example": {
+          "bri": 2.8,
+          "col": 2.8,
+          "val": 1
+        }
+      },
+      "TransitionConfig": {
+        "type": "object",
+        "description": "Configuration for transitions between states, including timing and palette changes. Controls how smoothly the device transitions between different states and effects.\n",
+        "properties": {
+          "dur": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535,
+            "description": "Default transition duration in centiseconds (1/100th of a second). For example, a value of 7 means a transition takes 0.07 seconds. This affects all state changes unless overridden. A value of 0 disables transitions.\n",
+            "example": 7
+          },
+          "pal": {
+            "type": "boolean",
+            "description": "Whether palette transitions are enabled. When true, color palettes will smoothly transition between states.\n",
+            "example": false
+          },
+          "rpc": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 255,
+            "description": "Random palette change interval in seconds. Amount of time between automatic random palette changes. Minimum is 1 second, maximum is 255 seconds.\n",
+            "example": 60
+          }
+        },
+        "example": {
+          "dur": 7,
+          "pal": false,
+          "rpc": 60
+        }
+      },
+      "NightlightConfig": {
+        "type": "object",
+        "description": "Nightlight mode configuration that controls automatic dimming and color changes over a specified duration. Useful for creating gradual fade-outs or sunrise/sunset effects.\n",
+        "properties": {
+          "mode": {
+            "type": "integer",
+            "format": "uint8",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "Nightlight operation mode: * 0 (NL_MODE_SET) - After nightlight time elapsed, set to target brightness immediately * 1 (NL_MODE_FADE) - Fade to target brightness gradually over the duration * 2 (NL_MODE_COLORFADE) - Fade to target brightness and secondary color gradually over the duration * 3 (NL_MODE_SUN) - Sunrise/sunset simulation. Target brightness is set immediately,\n  then Sunrise effect starts. Maximum duration is 60 minutes.\n",
+            "example": 1
+          },
+          "dur": {
+            "type": "integer",
+            "format": "uint8",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Duration of the nightlight mode in minutes. For sunrise/sunset mode (3), maximum duration is 60 minutes. A value of 0 disables the nightlight feature.\n",
+            "example": 60
+          },
+          "tbri": {
+            "type": "integer",
+            "format": "uint8",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Target brightness level to reach after nightlight duration completes. This is the final brightness that will be set or faded to. For sunrise/sunset mode (3), this determines if it's a sunrise (non-zero) or sunset (zero).\n",
+            "example": 0
+          },
+          "macro": {
+            "type": "integer",
+            "format": "uint8",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Macro to execute after the nightlight duration completes and the target brightness is reached. The macro is executed after the transition is complete. A value of 0 means no macro will be executed.\n",
+            "example": 0
+          }
+        },
+        "example": {
+          "mode": 1,
+          "dur": 60,
+          "tbri": 0,
+          "macro": 0
+        }
+      },
+      "LightConfig": {
+        "description": "Light configuration settings",
+        "type": "object",
+        "properties": {
+          "scale-bri": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "Percentage of brightness to set (to limit power, if you set it to 50 and set bri to 255, actual brightness will be 127)",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": true
+          },
+          "pal-mode": {
+            "type": "integer",
+            "format": "uint8",
+            "description": "paletteBlend: 0 - wrap when moving, 1 - always wrap, 2 - never wrap, 3 - none (undefined)",
+            "minimum": 0,
+            "maximum": 255,
+            "nullable": true
+          },
+          "aseg": {
+            "type": "boolean",
+            "description": "If true, a segment per bus will be created on boot and LED settings save. If false, only one segment spanning the total LEDs is created, but not on LED settings save if there is more than one segment currently\n",
+            "nullable": true
+          },
+          "gc": {
+            "$ref": "#/components/schemas/GammaCorrection"
+          },
+          "tr": {
+            "$ref": "#/components/schemas/TransitionConfig"
+          },
+          "nl": {
+            "$ref": "#/components/schemas/NightlightConfig"
+          }
+        },
+        "required": [],
+        "example": {
+          "scale-bri": 100,
+          "pal-mode": 0,
+          "aseg": false,
+          "gc": {
+            "bri": 1,
+            "col": 1,
+            "val": 1
+          },
+          "tr": {
+            "dur": 7,
+            "pal": false,
+            "rpc": 60
+          },
+          "nl": {
+            "mode": 0,
+            "dur": 60,
+            "tbri": 0,
+            "macro": 0
+          }
+        }
+      },
+      "NetworkInstance": {
+        "type": "object",
+        "description": "Individual network connection configuration including SSID, password, and IP settings.\n",
+        "properties": {
+          "ssid": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "SSID of the network to connect to. Must be a valid WiFi network name.\n",
+            "example": "MyWiFiNetwork"
+          },
+          "pskl": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Length of the WiFi password (password itself is not returned for security).\n",
+            "example": 12
+          },
+          "ip": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "Static IP address of ESP32 device. Use [0, 0, 0, 0] for DHCP.\n",
+            "example": [
+              192,
+              168,
+              1,
+              100
+            ]
+          },
+          "gw": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "Gateway (router) IP address. Usually the router's LAN IP.\n",
+            "example": [
+              192,
+              168,
+              1,
+              1
+            ]
+          },
+          "sn": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "Subnet mask. Most common subnet in home networks is [255, 255, 255, 0].\n",
+            "example": [
+              255,
+              255,
+              255,
+              0
+            ]
+          }
+        },
+        "example": {
+          "ssid": "MyWiFiNetwork",
+          "pskl": 12,
+          "ip": [
+            192,
+            168,
+            1,
+            100
+          ],
+          "gw": [
+            192,
+            168,
+            1,
+            1
+          ],
+          "sn": [
+            255,
+            255,
+            255,
+            0
+          ]
+        }
+      },
+      "NetworkConfig": {
+        "description": "Network configuration settings",
+        "type": "object",
+        "properties": {
+          "ins": {
+            "type": "array",
+            "description": "Network interface configurations (WLED source only uses one element)",
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/NetworkInstance"
+            }
+          }
+        },
+        "required": [],
+        "example": {
+          "ins": [
+            {
+              "ssid": "MyWiFiNetwork",
+              "pskl": 12,
+              "ip": [
+                192,
+                168,
+                1,
+                100
+              ],
+              "gw": [
+                192,
+                168,
+                1,
+                1
+              ],
+              "sn": [
+                255,
+                255,
+                255,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "AnalogClock": {
+        "description": "Analog clock overlay configuration",
+        "type": "object",
+        "properties": {
+          "clock": {
+            "type": "integer",
+            "format": "uint8",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Overlay mode selection:\n- 0: no overlay\n- 1: analog clock\n- 2: was single-digit clock (deprecated)\n- 3: was cronixie (deprecated)\n",
+            "nullable": true
+          },
+          "cntdwn": {
+            "type": "boolean",
+            "description": "Countdown mode; Clock will count down towards date",
+            "nullable": true
+          },
+          "min": {
+            "type": "integer",
+            "format": "uint8",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "First LED of the clock overlay",
+            "nullable": true
+          },
+          "max": {
+            "type": "integer",
+            "format": "uint8",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Last LED of the clock overlay",
+            "nullable": true
+          },
+          "o12pix": {
+            "type": "integer",
+            "format": "uint8",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "The pixel in your strip where \"midnight\" (12 o'clock) would be",
+            "nullable": true
+          },
+          "o5m": {
+            "type": "boolean",
+            "description": "Show 5-minute marks on the clock face",
+            "nullable": true
+          },
+          "osec": {
+            "type": "boolean",
+            "description": "Display seconds as trail of LEDs instead of a single pixel",
+            "nullable": true
+          },
+          "osb": {
+            "type": "boolean",
+            "description": "Show clock overlay only if all LEDs are solid black (effect is 0 and color is black)",
+            "nullable": true
+          }
+        }
+      },
+      "OtaConfig": {
+        "type": "object",
+        "description": "Over-The-Air (OTA) update configuration",
+        "example": {},
+        "properties": {
+          "lock": {
+            "type": "boolean",
+            "description": "Prevents OTA firmware updates without password. ALWAYS enable if system exposed to any public networks",
+            "nullable": true
+          },
+          "lock-wifi": {
+            "type": "boolean",
+            "description": "Prevents access to WiFi settings when OTA lock is enabled",
+            "nullable": true
+          },
+          "pskl": {
+            "type": "integer",
+            "format": "uint8",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "Length of OTA password",
+            "nullable": true
+          },
+          "aota": {
+            "type": "boolean",
+            "description": "ArduinoOTA allows easy updates directly from the IDE. Careful, it does not auto-disable when OTA lock is on",
+            "nullable": true
+          }
+        }
+      },
+      "RemoteConfig": {
+        "type": "object",
+        "description": "Remote control configuration",
+        "example": {},
+        "properties": {
+          "remote_enabled": {
+            "type": "boolean",
+            "description": "Whether remote control is enabled",
+            "nullable": true
+          },
+          "linked_remotes": {
+            "type": "array",
+            "description": "Array of MAC addresses for linked remote devices",
+            "items": {
+              "type": "string",
+              "description": "MAC address of a linked remote device",
+              "pattern": "^[0-9a-fA-F]{12}$"
+            },
+            "nullable": true
+          },
+          "espnow_enabled": {
+            "type": "boolean",
+            "description": "Whether ESP-NOW wireless technology is enabled for remote control",
+            "nullable": true
+          },
+          "espnow_sync": {
+            "type": "boolean",
+            "description": "Whether to use ESP-NOW for synchronization between devices",
+            "nullable": true
+          }
+        }
+      },
+      "TimersConfig": {
+        "description": "Timer and countdown configuration",
+        "type": "object",
+        "properties": {
+          "cntdwn": {
+            "description": "Countdown configuration",
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "goal": {
+                "description": "The time that the countdown is counting down towards as an array of [year, month, day, hour, minute, second]",
+                "type": "array",
+                "minItems": 6,
+                "maxItems": 6,
+                "items": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "example": [
+                  24,
+                  12,
+                  31,
+                  23,
+                  59,
+                  59
+                ]
+              },
+              "macro": {
+                "type": "integer",
+                "format": "uint8",
+                "minimum": 0,
+                "maximum": 255,
+                "description": "Macro to execute when countdown reaches goal",
+                "nullable": true
+              }
+            }
+          },
+          "ins": {
+            "description": "Array of timer instances",
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "object",
+              "properties": {
+                "en": {
+                  "type": "boolean",
+                  "description": "Whether the timer instance is enabled",
+                  "nullable": true
+                },
+                "hour": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "minimum": 0,
+                  "maximum": 255,
+                  "description": "Hour when the timer triggers",
+                  "nullable": true
+                },
+                "min": {
+                  "type": "integer",
+                  "format": "int8",
+                  "minimum": -128,
+                  "maximum": 127,
+                  "description": "Minute when the timer triggers",
+                  "nullable": true
+                },
+                "macro": {
+                  "type": "integer",
+                  "format": "uint8",
+                  "minimum": 0,
+                  "maximum": 255,
+                  "description": "Macro to execute when triggered",
+                  "nullable": true
+                },
+                "start": {
+                  "description": "Day and month that this timer turns on every year",
+                  "type": "object",
+                  "nullable": true,
+                  "properties": {
+                    "mon": {
+                      "type": "integer",
+                      "format": "uint8",
+                      "minimum": 0,
+                      "maximum": 15,
+                      "description": "The month (4-bit value)",
+                      "nullable": true
+                    },
+                    "day": {
+                      "type": "integer",
+                      "format": "uint8",
+                      "minimum": 0,
+                      "maximum": 255,
+                      "description": "The day of the month",
+                      "nullable": true
+                    }
+                  }
+                },
+                "end": {
+                  "description": "Day and month that this timer turns off every year",
+                  "type": "object",
+                  "nullable": true,
+                  "properties": {
+                    "mon": {
+                      "type": "integer",
+                      "format": "uint8",
+                      "minimum": 0,
+                      "maximum": 15,
+                      "description": "The month (4-bit value)",
+                      "nullable": true
+                    },
+                    "day": {
+                      "type": "integer",
+                      "format": "uint8",
+                      "minimum": 0,
+                      "maximum": 255,
+                      "description": "The day of the month",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "example": {
+          "cntdwn": {
+            "goal": [
+              24,
+              12,
+              31,
+              23,
+              59,
+              59
+            ],
+            "macro": 1
+          },
+          "ins": [
+            {
+              "en": true,
+              "hour": 20,
+              "min": 30,
+              "macro": 2,
+              "start": {
+                "mon": 1,
+                "day": 1
+              },
+              "end": {
+                "mon": 12,
+                "day": 31
+              }
+            }
+          ]
+        }
+      },
+      "WifiConfig": {
+        "description": "WiFi configuration settings for WLED device",
+        "type": "object",
+        "properties": {
+          "sleep": {
+            "type": "boolean",
+            "description": "WiFi sleep mode setting. When enabled, WiFi will enter power saving mode.",
+            "nullable": true
+          }
+        },
+        "required": [],
+        "example": {
+          "sleep": false
+        }
+      },
+      "ConfigResponse": {
+        "description": "Complete configuration response containing all device settings",
+        "type": "object",
+        "properties": {
+          "ap": {
+            "$ref": "#/components/schemas/AccessPointConfig"
+          },
+          "def": {
+            "$ref": "#/components/schemas/DefaultConfig"
+          },
+          "dmx": {
+            "$ref": "#/components/schemas/DmxConfig"
+          },
+          "eth": {
+            "$ref": "#/components/schemas/EthernetConfig"
+          },
+          "hw": {
+            "$ref": "#/components/schemas/HardwareConfig"
+          },
+          "id": {
+            "$ref": "#/components/schemas/DeviceIdentification"
+          },
+          "if2": {
+            "$ref": "#/components/schemas/InterfaceConfig"
+          },
+          "light": {
+            "$ref": "#/components/schemas/LightConfig"
+          },
+          "nw": {
+            "$ref": "#/components/schemas/NetworkConfig"
+          },
+          "ol": {
+            "$ref": "#/components/schemas/AnalogClock"
+          },
+          "ota": {
+            "$ref": "#/components/schemas/OtaConfig"
+          },
+          "remote": {
+            "$ref": "#/components/schemas/RemoteConfig"
+          },
+          "timers": {
+            "$ref": "#/components/schemas/TimersConfig"
+          },
+          "wifi": {
+            "$ref": "#/components/schemas/WifiConfig"
+          }
+        }
+      },
+      "ConfigRequest": {
+        "description": "Configuration request for updating device settings",
+        "type": "object",
+        "properties": {
+          "ap": {
+            "$ref": "#/components/schemas/AccessPointConfig"
+          },
+          "def": {
+            "$ref": "#/components/schemas/DefaultConfig"
+          },
+          "dmx": {
+            "$ref": "#/components/schemas/DmxConfig"
+          },
+          "eth": {
+            "$ref": "#/components/schemas/EthernetConfig"
+          },
+          "hw": {
+            "$ref": "#/components/schemas/HardwareConfig"
+          },
+          "id": {
+            "$ref": "#/components/schemas/DeviceIdentification"
+          },
+          "if2": {
+            "$ref": "#/components/schemas/InterfaceConfig"
+          },
+          "light": {
+            "$ref": "#/components/schemas/LightConfig"
+          },
+          "nw": {
+            "$ref": "#/components/schemas/NetworkConfig"
+          },
+          "ol": {
+            "$ref": "#/components/schemas/AnalogClock"
+          },
+          "ota": {
+            "$ref": "#/components/schemas/OtaConfig"
+          },
+          "remote": {
+            "$ref": "#/components/schemas/RemoteConfig"
+          },
+          "timers": {
+            "$ref": "#/components/schemas/TimersConfig"
+          },
+          "wifi": {
+            "$ref": "#/components/schemas/WifiConfig"
+          }
+        }
+      },
+      "EffectsResponse": {
+        "type": "array",
+        "description": "List of available effects in WLED. The index in this array corresponds to the effect ID used in segment configurations.",
+        "items": {
+          "type": "string",
+          "description": "Name of the effect"
+        },
+        "example": [
+          "Solid",
+          "Blink",
+          "Breathe",
+          "Wipe",
+          "Wipe Random",
+          "Random Colors",
+          "Sweep",
+          "Dynamic",
+          "Colorloop",
+          "Rainbow"
+        ]
+      },
+      "PalettesResponse": {
+        "type": "array",
+        "description": "List of available color palettes in WLED. The index in this array corresponds to the palette ID used in segment configurations.",
+        "items": {
+          "type": "string",
+          "description": "Name of the color palette"
+        },
+        "example": [
+          "Default",
+          "* Random Cycle",
+          "* Color 1",
+          "* Colors 1&2",
+          "* Color Gradient",
+          "Party",
+          "Cloud",
+          "Lava",
+          "Ocean",
+          "Forest"
+        ]
+      },
+      "NodesResponse": {
+        "type": "object",
+        "description": "List of WLED nodes discovered on the network",
+        "required": [],
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "description": "Array of discovered WLED nodes",
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            }
+          }
+        },
+        "example": {
+          "nodes": [
+            {
+              "name": "WLED-Kitchen",
+              "type": 32,
+              "ip": "192.168.1.50",
+              "age": 0,
+              "vid": 230224
+            },
+            {
+              "name": "WLED-Living",
+              "type": 82,
+              "ip": "192.168.1.51",
+              "age": 1,
+              "vid": 230224
+            }
+          ]
+        }
+      },
+      "NetworkListResponse": {
+        "type": "object",
+        "description": "List of WiFi networks discovered by WLED",
+        "required": [],
+        "properties": {
+          "networks": {
+            "type": "array",
+            "description": "Array of discovered networks",
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/Network"
+            }
+          }
+        },
+        "example": {
+          "networks": [
+            {
+              "ssid": "MyWiFi",
+              "rssi": -65,
+              "bssid": "00:11:22:33:44:55",
+              "channel": 6,
+              "enc": "WIFI_AUTH_WPA2_PSK"
+            },
+            {
+              "ssid": "GuestWiFi",
+              "rssi": -72,
+              "bssid": "AA:BB:CC:DD:EE:FF",
+              "channel": 11,
+              "enc": "WIFI_AUTH_OPEN"
+            }
+          ]
+        }
+      },
+      "LiveResponse": {
+        "type": "object",
+        "description": "Live data streaming structure.\nWARNING: This feature is incomplete and not recommended for use.\nFor real-time LED control, use the DDP protocol instead of JSON streaming.\n",
+        "required": [],
+        "properties": {
+          "leds": {
+            "type": "array",
+            "description": "Array of LED values (incomplete implementation)",
+            "nullable": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "n": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number field (purpose undefined in current implementation)",
+            "nullable": true
+          }
+        },
+        "example": {
+          "leds": [
+            "#FF0000",
+            "#00FF00"
+          ],
+          "n": 2
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "A generic error response for when a request is invalid.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "integer",
+                  "description": "Error code indicating the type of error:\n- 2: Concurrency error (client active)\n- 3: JSON buffer not released\n- 4: Not implemented\n- 7: Not enough RAM for pixels\n- 8: Effect RAM depleted\n- 9: JSON parsing failed\n- 10: Filesystem init failed\n- 11: Filesystem quota exceeded\n- 12: Preset not found\n- 13: IR JSON file not found\n- 14: Remote JSON file not found\n- 19: General filesystem error\n- 30: Temperature above threshold\n- 31: Current above threshold\n- 32: Voltage below threshold\n",
+                  "enum": [
+                    2,
+                    3,
+                    4,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    19,
+                    30,
+                    31,
+                    32
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "basicAuth": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "Basic authentication when enabled in WLED settings"
+      }
+    }
+  },
+  "security": [
+    {
+      "basicAuth": []
+    }
+  ]
+}
