@@ -17,6 +17,10 @@ public static class NumberExtensions
         public decimal Sqrt() => dec.ToDouble().Sqrt().ToDecimal();
 
         public decimal Pow2() => dec * dec;
+
+        public decimal Pow(int power) => power.CipeVal(i => i != 2)?
+            .Pipe(i => Math.Pow(dec.ToDouble(), i).ToDecimal()) ??
+            dec.Pow2();
     }
 
     extension(double d)
