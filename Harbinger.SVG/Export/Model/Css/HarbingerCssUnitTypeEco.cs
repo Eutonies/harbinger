@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Harbinger.SVG.Export.Model.Css;
 
-public enum HarbingerCssUnitTypeEmo
+public enum HarbingerCssUnitTypeEco
 {
     Pixel = 10,
     Percentage = 40,
@@ -19,16 +19,16 @@ public enum HarbingerCssUnitTypeEmo
 
 public static class HarbingerCssUnitTypeEmoExtensions
 {
-    extension(HarbingerCssUnitTypeEmo typ)
+    extension(HarbingerCssUnitTypeEco typ)
     {
         public string CssString => typ switch
         {
-            HarbingerCssUnitTypeEmo.Pixel => "px",
-            HarbingerCssUnitTypeEmo.Percentage => "%",
-            HarbingerCssUnitTypeEmo.ViewWidth => "vw",
-            HarbingerCssUnitTypeEmo.ViewHeight => "vh",
-            HarbingerCssUnitTypeEmo.ParentFontSize => "em",
-            HarbingerCssUnitTypeEmo.RootParentFontSize => "rem",
+            HarbingerCssUnitTypeEco.Pixel => "px",
+            HarbingerCssUnitTypeEco.Percentage => "%",
+            HarbingerCssUnitTypeEco.ViewWidth => "vw",
+            HarbingerCssUnitTypeEco.ViewHeight => "vh",
+            HarbingerCssUnitTypeEco.ParentFontSize => "em",
+            HarbingerCssUnitTypeEco.RootParentFontSize => "rem",
             _ => throw new ArgumentOutOfRangeException($"{typ}[{(int)typ}]")
         };
     }

@@ -21,6 +21,8 @@ public static class NumberExtensions
         public decimal Pow(int power) => power.CipeVal(i => i != 2)?
             .Pipe(i => Math.Pow(dec.ToDouble(), i).ToDecimal()) ??
             dec.Pow2();
+
+        public long ToLong() => Convert.ToInt64(dec);
     }
 
     extension(double d)
@@ -51,6 +53,18 @@ public static class NumberExtensions
         public int Pow2() => i * i;
 
     }
+
+    extension(long i)
+    {
+        public decimal ToDecimal() => i;
+
+        public long DivideByWithDecimals(int other) => (i.ToDecimal() / (other.ToDecimal())).ToInt();
+
+        public long MultiplyAndConvert(decimal other) => (i.ToDecimal() * other).ToInt();
+        public long Pow2() => i * i;
+
+    }
+
 
     extension(uint i)
     {

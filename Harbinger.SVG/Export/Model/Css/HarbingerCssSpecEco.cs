@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Harbinger.SVG.Export.Model.Css;
 
-public record HarbingerCssSpecEmo(
+public record HarbingerCssSpecEco(
     string? Fill
     )
 {

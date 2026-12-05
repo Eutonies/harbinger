@@ -6,8 +6,12 @@ namespace Harbinger.SVG.Export.Model;
 
 public record HarbingerSvgTextPathElementEmo(
     string Text,
+    EmoTextPathPath Path
     )
 {
 }
 
-public union HarbingerSvgTextPathPathEmo(EmoPath, HarbingerSvgReferenceEmo<EmoPath>)
+public union HarbingerSvgTextPathPathEmo(EmoPath, EmoRefPath)
+{
+
+}
