@@ -6,6 +6,5 @@ using System.Threading.Tasks;
 
 namespace Harbinger.SVG.Model.Elements;
 public record PathElement(
-    IReadOnlyCollection<PathLine> Lines,
     DrawingAttributes? Attributes = null
     ) : SvgElement();
