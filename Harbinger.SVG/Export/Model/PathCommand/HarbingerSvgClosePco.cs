@@ -4,10 +4,11 @@ using System.Text;
 
 namespace Harbinger.SVG.Export.Model.PathCommand;
 
-public record HarbingerSvgClosePco(EmoXY CoordinateBefore, IEnumerable<Pco> CurrentExecutionStack, bool IsRelative) : PcoBase(CoordinateBefore: CoordinateBefore, Symbol: "Z", IsRelative: IsRelative)
+public record HarbingerSvgClosePco(EmoXY CoordinateBefore, Pco FirstCommand) : PcoBase(CoordinateBefore: CoordinateBefore, Symbol: "Z", IsRelative: false)
 {
+
     protected override EmoXY[] CommandCoordinates => [];
 
-    protected override EmoXY CalculateAfter() => CurrentExecutionStack.First().CoordinateBefore;
+    protected override EmoXY CalculateAfter() => FirstCommand.CoordinateBefore;
 }
 
