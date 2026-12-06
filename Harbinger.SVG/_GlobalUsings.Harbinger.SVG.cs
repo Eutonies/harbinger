@@ -18,6 +18,15 @@ global using EmoSvg = Harbinger.SVG.Export.Model.HarbingerSvgEmo;
 global using EmoVP = Harbinger.SVG.Export.Model.HarbingerSvgViewPortEmo;
 global using EmoVPDec = Harbinger.SVG.Export.Model.HarbingerSvgViewPortEmoDecimal;
 global using EmoVPLong = Harbinger.SVG.Export.Model.HarbingerSvgViewPortEmoLong;
+global using EmoAtt = Harbinger.SVG.Export.Model.IHarbingerSvgElementAttributeEmo;
+global using EmoAttBase = Harbinger.SVG.Export.Model.HarbingerSvgElementAttributeBaseEmo;
+global using EmoAttString = Harbinger.SVG.Export.Model.HarbingerSvgElementStringAttributeEmo;
+global using EmoAttBool = Harbinger.SVG.Export.Model.HarbingerSvgElementBoolAttributeEmo;
+global using EmoAttInt = Harbinger.SVG.Export.Model.HarbingerSvgElementIntegerAttributeEmo;
+global using EmoAttDec = Harbinger.SVG.Export.Model.HarbingerSvgElementDecimalAttributeEmo;
+global using EmoAttStyle = Harbinger.SVG.Export.Model.HarbingerSvgElementStyleAttributeEmo;
+global using EmoAtts = Harbinger.SVG.Export.Model.HarbingerSvgElementAttributeEmos;
+
 
 global using EmoRef = Harbinger.SVG.Export.Model.HarbingerSvgReferenceEmo;
 global using EmoRefPath = Harbinger.SVG.Export.Model.HarbingerSvgReferenceEmo<Harbinger.SVG.Export.Model.HarbingerSvgPathElementEmo>;

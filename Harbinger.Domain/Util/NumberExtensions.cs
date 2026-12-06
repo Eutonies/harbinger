@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Text;
 
 namespace Harbinger.Domain.Util;
@@ -77,6 +78,7 @@ public static class NumberExtensions
 
     }
 
+    private const ulong ByteMask = 0b00000000_11111111;
     extension(ushort i)
     {
         public decimal ToDecimal() => i;
@@ -85,6 +87,8 @@ public static class NumberExtensions
 
         public ushort MultiplyAndConvert(decimal other) => (i.ToDecimal() * other).ToUShort();
         public ushort Pow2() => Convert.ToUInt16(i * i);
+
+        public string HexString => i.ToString("X");
 
     }
 

@@ -436,6 +436,14 @@ public static partial class CollectionExtensions
         return returnee;
     }
 
+    public static string MakeString(this IEnumerable<string> coll, string separator = ",") => string.Join(separator, coll);
+    public static string MakeString<T>(this IEnumerable<T> coll, string separator = ",") => coll
+        .Select(_ => _?.ToString())
+        .Where(_ => _ != null)
+        .Select(_ => _!)
+        .MakeString(separator: separator);
+
+
 
 }
 

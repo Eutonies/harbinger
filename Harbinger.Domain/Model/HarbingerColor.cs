@@ -14,7 +14,9 @@ public record HarbingerColor(ushort Red, ushort Green, ushort Blue, ushort Alpha
 {
 
 
-    public override string ToString() => $"rgb({Red}, {Green}, {Blue}, {Alpha})";
+    public override string ToString() => $"rgba({Red}, {Green}, {Blue}, {Alpha})";
+
+    public string ToHexString => $"#{Red.HexString}{Green.HexString}{Blue.HexString}{Alpha.HexString}";
 
     public virtual bool Equals(HarColor? oth) => oth?.Pipe(o => o.Red == Red && o.Green == Green && o.Blue == Blue) ?? false;
     public override int GetHashCode()
