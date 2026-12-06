@@ -14,5 +14,3 @@ public record HarbingerSvgEmo(
     )
 {
 }
-
-public union HarbingerSvgContent(Emo)

@@ -4,10 +4,10 @@ using System.Text;
 
 using Harbinger.Domain.Util;
 
-namespace Harbinger.SVG.Export;
+namespace Harbinger.SVG.Export.Model.Exporter;
 
 public interface IHarbingerSvgExporter<TExp> 
 {
-    Option<TExp> Export(EmoSvg Svg, Option<HarbingerCssSpecEco> Css);
+    Option<TExp> Export(EmoSvg Svg, Option<EcoSpec> Css);
 
 }

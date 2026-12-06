@@ -21,5 +21,41 @@ global using EmoPath = Harbinger.SVG.Export.Model.HarbingerSvgPathElementEmo;
 global using EmoTextPath = Harbinger.SVG.Export.Model.HarbingerSvgTextPathElementEmo;
 global using EmoTextPathPath = Harbinger.SVG.Export.Model.HarbingerSvgTextPathPathEmo;
 
-global using Expers = Harbinger.SVG.Export.HarbingerSvgExporters;
-global using ExperString = Harbinger.SVG.Export.HarbingerSvgWritingExporter;
+global using Pco = Harbinger.SVG.Export.Model.PathCommand.IHarbingerSvgPco;
+global using PcoBase = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgBasePco;
+
+global using PcoCont = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgControlPointsPco;
+global using PcoContContiCub = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgContinuingCubicControlPointsPco;
+global using PcoContContiQuad = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgContinuingQuadraticControlPointsPco;
+global using PcoContCub = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgCubicControlPointsPco;
+global using PcoContQuad = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgQuadraticControlPointsPco;
+
+global using PcoMove = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgMovePco;
+global using PcoMoveAbs = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgMoveAbsEco;
+global using PcoMoveRel = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgMoveRelEco;
+global using PcoLine = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgLinePco;
+global using PcoLineAbs = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgLineAbsPco;
+global using PcoLineRel = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgLineRelPco;
+global using PcoBezCub = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgCubicBezierPco;
+global using PcoBezCubAbs = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgCubicBezierAbsPco;
+global using PcoBezCubRel = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgCubicBezierRelPco;
+global using PcoBezCubCont = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgContinuedCubicBezierPco;
+global using PcoBezCubContAbs = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgContinuedCubicBezierAbsPco;
+global using PcoBezCubContRel = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgContinuedCubicBezierRelPco;
+global using PcoBezQuad = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgQuadraticBezierPco;
+global using PcoBezQuadAbs = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgQuadraticBezierAbsEco;
+global using PcoBezQuadRel = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgQuadraticBezierRelEco;
+global using PcoBezQuadCont = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgContinuedQuadraticBezierEco;
+global using PcoBezQuadContAbs = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgContinuedQuadraticBezierAbsEco;
+global using PcoBezQuadContRel = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgContinuedQuadraticBezierRelEco;
+global using PcoArc = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgArchPco;
+global using PcoArcAbs = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgArchAbsPco;
+global using PcoArcRel = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgArchRelPco;
+
+global using PcbStat = Harbinger.SVG.Export.Model.PathCommand.Exporter.HarbingerSvgPathCommanderState;
+global using PcbStatCub = Harbinger.SVG.Export.Model.PathCommand.Exporter.HarbingerSvgPathCommanderStateLastCubic;
+global using PcbStatQuad = Harbinger.SVG.Export.Model.PathCommand.Exporter.HarbingerSvgPathCommanderStateLastQuadratic;
+
+
+global using Expers = Harbinger.SVG.Export.Model.Exporter.HarbingerSvgExporters;
+global using ExperString = Harbinger.SVG.Export.Model.Exporter.HarbingerSvgWritingExporter;

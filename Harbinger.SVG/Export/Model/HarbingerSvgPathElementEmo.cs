@@ -4,6 +4,6 @@ using System.Text;
 
 namespace Harbinger.SVG.Export.Model;
 
-public record HarbingerSvgPathElementEmo(IReadOnlyCollection<SpaCom> Commands) : EmoElem
+public record HarbingerSvgPathElementEmo(IReadOnlyCollection<Pco> Commands) : EmoElem
 {
 }

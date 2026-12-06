@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Harbinger.SVG.Export;
+namespace Harbinger.SVG.Export.Model.Exporter;
 
 public static class HarbingerSvgExporters
 {
