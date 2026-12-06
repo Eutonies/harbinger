@@ -27,3 +27,6 @@ global using HarImPix = Harbinger.Domain.Model.HarbingerImagePixel;
 
 global using ReachRes = Harbinger.Domain.Reach.ReachResult;
 global using ReachBox = Harbinger.Domain.Reach.ReachBox;
+
+global using MargWriter = Harbinger.Domain.Util.HarbingerMarginWriter;
+global using MargSB = Harbinger.Domain.Util.HarbingerMarginStringBuilder;

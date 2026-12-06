@@ -9,6 +9,8 @@ public record HarbingerSvgTextPathElementEmo(
     EmoTextPathPath Path
     )
 {
+
+
 }
 
 public union HarbingerSvgTextPathPathEmo(EmoPath, EmoRefPath)

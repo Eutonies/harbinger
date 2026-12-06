@@ -12,9 +12,13 @@ global using EcoUnit = Harbinger.SVG.Export.Model.Css.HarbingerCssUnitTypeEco;
 global using EmoXY = Harbinger.SVG.Export.Model.HarbingerSvgCoordinateEmo;
 global using EmoXYDec = Harbinger.SVG.Export.Model.HarbingerSvgCoordinateDecimalEmo;
 global using EmoXYLong = Harbinger.SVG.Export.Model.HarbingerSvgCoordinateLongEmo;
+
 global using EmoElem = Harbinger.SVG.Export.Model.HarbingerSvgElementBaseEmo;
-global using EmoAttr = Harbinger.SVG.Export.Model.HarbingerSvgAttributeBaseEmo;
 global using EmoSvg = Harbinger.SVG.Export.Model.HarbingerSvgEmo;
+global using EmoVP = Harbinger.SVG.Export.Model.HarbingerSvgViewPortEmo;
+global using EmoVPDec = Harbinger.SVG.Export.Model.HarbingerSvgViewPortEmoDecimal;
+global using EmoVPLong = Harbinger.SVG.Export.Model.HarbingerSvgViewPortEmoLong;
+
 global using EmoRef = Harbinger.SVG.Export.Model.HarbingerSvgReferenceEmo;
 global using EmoRefPath = Harbinger.SVG.Export.Model.HarbingerSvgReferenceEmo<Harbinger.SVG.Export.Model.HarbingerSvgPathElementEmo>;
 global using EmoPath = Harbinger.SVG.Export.Model.HarbingerSvgPathElementEmo;
@@ -22,6 +26,8 @@ global using EmoTextPath = Harbinger.SVG.Export.Model.HarbingerSvgTextPathElemen
 global using EmoTextPathPath = Harbinger.SVG.Export.Model.HarbingerSvgTextPathPathEmo;
 
 global using Pco = Harbinger.SVG.Export.Model.PathCommand.IHarbingerSvgPco;
+global using Pcos = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgPcos;
+
 global using PcoTyp = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgTypePco;
 
 global using PcoCont = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgControlPointsPco;
