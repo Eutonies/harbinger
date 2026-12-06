@@ -24,7 +24,7 @@ public static class HarbingerSvgTypePcoExtensions
         PcoArc _ => PcoTyp.Arch,
         PcoBezCubCont _ => PcoTyp.CubicBezierContinued,
         PcoBezCub _ => PcoTyp.CubicBezier,
-        PcoBezQuadCont _ => PcoTyp.QuadraticBezierContinued,
+        HarbingerSvgContinuedQuadraticBezierPco _ => PcoTyp.QuadraticBezierContinued,
         PcoBezQuad _ => PcoTyp.QuadraticBezier,
         PcoLine _ => PcoTyp.LineTo,
         PcoMove _ => PcoTyp.MoveTo,

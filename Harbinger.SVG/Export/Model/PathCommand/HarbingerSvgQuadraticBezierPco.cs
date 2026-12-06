@@ -13,19 +13,19 @@ public abstract record HarbingerSvgQuadraticBezierPco(
     private readonly EmoXY[] _commandCoordinates = (AbsoluteControlPoints?.Points ?? RelativeControlPoints?.Points) ?? [];
     protected override EmoXY[] CommandCoordinates => _commandCoordinates;
 }
-public record HarbingerSvgQuadraticBezierAbsEco(EmoXY CoordinateBefore, EmoXY ControlPoint, EmoXY MoveTo) :
+public record HarbingerSvgQuadraticBezierAbsPco(EmoXY CoordinateBefore, EmoXY ControlPoint, EmoXY MoveTo) :
     HarbingerSvgQuadraticBezierPco(
         CoordinateBefore: CoordinateBefore,
         IsRelative: false,
         AbsoluteControlPoints: new PcoContQuad(ControlPoint: ControlPoint, End: MoveTo));
-public record HarbingerSvgQuadraticBezierRelEco(EmoXY CoordinateBefore, EmoXY ControlPoint, EmoXY MoveTo) :
+public record HarbingerSvgQuadraticBezierRelPco(EmoXY CoordinateBefore, EmoXY ControlPoint, EmoXY MoveTo) :
     HarbingerSvgQuadraticBezierPco(
         CoordinateBefore: CoordinateBefore,
         IsRelative: true,
         RelativeControlPoints: new PcoContQuad(ControlPoint: ControlPoint, End: MoveTo));
 
 
-public abstract record HarbingerSvgContinuedQuadraticBezierEco(
+public abstract record HarbingerSvgContinuedQuadraticBezierPco(
     EmoXY CoordinateBefore,
     EmoXY ControlPointLast,
     bool IsRelative,
@@ -35,17 +35,28 @@ public abstract record HarbingerSvgContinuedQuadraticBezierEco(
     private readonly EmoXY[] _commandCoordinates = (AbsoluteControlPoints?.Points ?? RelativeControlPoints?.Points) ?? [];
     protected override EmoXY[] CommandCoordinates => _commandCoordinates;
 }
-public record HarbingerSvgContinuedQuadraticBezierAbsEco(EmoXY CoordinateBefore, EmoXY ControlPointLast, EmoXY ControlPoint, EmoXY MoveTo) :
-    PcoBezQuadCont(
+public record HarbingerSvgContinuedQuadraticBezierAbsPco(EmoXY CoordinateBefore, EmoXY ControlPointLast, EmoXY ControlPoint, EmoXY MoveTo) :
+    HarbingerSvgContinuedQuadraticBezierPco(
         CoordinateBefore: CoordinateBefore,
         ControlPointLast: ControlPointLast,
         IsRelative: false,
         AbsoluteControlPoints: new PcoContContiQuad(End: MoveTo));
-public record HarbingerSvgContinuedQuadraticBezierRelEco(EmoXY CoordinateBefore, EmoXY ControlPointLast, EmoXY ControlPoint, EmoXY MoveTo) :
-    PcoBezQuadCont(
+public record HarbingerSvgContinuedQuadraticBezierRelPco(EmoXY CoordinateBefore, EmoXY ControlPointLast, EmoXY ControlPoint, EmoXY MoveTo) :
+    HarbingerSvgContinuedQuadraticBezierPco(
         CoordinateBefore: CoordinateBefore,
         ControlPointLast: ControlPointLast,
         IsRelative: true,
         RelativeControlPoints: new PcoContContiQuad(End: MoveTo));
 
 
+public union HarbingerSvgQuadraticBezierLikePco(PcoBezQuad, PcoBezQuadCont)
+{
+    public EmoXY LastControlPoint => this switch
+    {
+        PcoBezQuadAbs cu => cu.ControlPoint,
+        PcoBezQuadRel cu => cu.ControlPoint,
+        PcoBezQuadContAbs cu => cu.ControlPoint,
+        PcoBezQuadContRel cu => cu.ControlPoint,
+        _ => throw new Exception($"What even is this then? {this}")
+    };
+}

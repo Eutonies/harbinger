@@ -425,6 +425,18 @@ public static partial class CollectionExtensions
            .Pipe(Option.Some);
 
 
+    public static Stack<T> CopyStack<T>(this Stack<T> stack)
+    {
+        var intermediate = new Stack<T>();
+        while (stack.TryPop(out var ent))
+            intermediate.Push(ent);
+        var returnee = new Stack<T>();
+        while (intermediate.TryPop(out var ent))
+            returnee.Push(ent);
+        return returnee;
+    }
+
+
 }
 
 public record CarCldr<T>(T Car, T[] Cldr);

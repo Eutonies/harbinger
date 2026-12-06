@@ -6,7 +6,27 @@ using Harbinger.Domain.Util;
 
 namespace Harbinger.SVG.Export.Model.PathCommand.Exporter;
 
-public partial record HarbingerSvgPathCommanderState(Pco FirstCommand, Stack<Pco> PreviousCommands, IReadOnlyCollection<string> CommandStrings, EmoXY CurrentCoordinate)
+
+public record HarbingerSvgPathCommanderEndState(IReadOnlyCollection<string> CommandStrings, EmoXY CurrentCoordinate) : IPcbStatEnd
+{
+    public PcoTyp[] SupportsTypes => [];
+
+    public string CompleteCommandString(string margin) => CommandStrings
+        .Select(_ => $"{margin}{_}")
+        .MakeString("\n");
+        
+
+    public void WriteCompleteCommandString(MargSB marginStringBuilder)
+    {
+        foreach (var str in CommandStrings)
+            marginStringBuilder.AppendLine(str);
+    }
+
+   
+
+}
+
+public partial record HarbingerSvgPathCommanderState(Pco FirstCommand, Stack<Pco> PreviousCommands, IReadOnlyCollection<string> CommandStrings, EmoXY CurrentCoordinate) : IPcbStatAct
 {
     protected static readonly PcoTyp[] BaseSupportsTypes = [
         PcoTyp.Arch,
@@ -19,80 +39,14 @@ public partial record HarbingerSvgPathCommanderState(Pco FirstCommand, Stack<Pco
 
     public virtual PcoTyp[] SupportsTypes => BaseSupportsTypes;
 
-    public PcbStat DrawLine(EmoXY vector) => With(Pcos.DrawLine(CurrentCoordinate, vector));
-    public PcbStat DrawLineTo(EmoXY endPoint) => With(Pcos.DrawLineTo(CurrentCoordinate, endPoint));
-
-    /// <summary>
-    /// <b>sweepFlag/takeCounterClockWise:</b> <br/>
-    /// <i>the sweep flag picks which direction the curve turns from the start point to the end point:</i>
-    /// <list type="bullet">
-    /// <item><b>sweep-flag = 0:</b> counterclockwise <i>(in standard SVG coordinates where +x is right and +y is down)</i></item>
-    /// <item><b>sweep-flag = 1:</b> clockwise</item>
-    /// </list>
-    /// So says my homie <b>G</b>
-    /// </summary>
-    /// <param name="vector"></param>
-    /// <param name="radiusX"></param>
-    /// <param name="radiusY"></param>
-    /// <param name="rotation"></param>
-    /// <param name="selectLarge"></param>
-    /// <param name="takeCounterClockwise"></param>
-    /// <returns></returns>
-
-    public PcbStat DrawArc(EmoXY vector, decimal radiusX, decimal radiusY, decimal rotation = 0m, bool selectLarge = true, bool takeCounterClockwise = false) => 
-        With(Pcos.DrawArch(CurrentCoordinate, vector, radiusX: radiusX, radiusY: radiusY, rotation: rotation, selectLargeCircle: selectLarge, sweepFlag: takeCounterClockwise));
 
 
-    /// <summary>
-    /// <inheritdoc cref="DrawArc(HarbingerSvgCoordinateEmo, decimal, decimal, decimal, bool, bool)"/>
-    /// </summary>
-    /// <param name="toPoint"></param>
-    /// <param name="radiusX"></param>
-    /// <param name="radiusY"></param>
-    /// <param name="rotation"></param>
-    /// <param name="selectLarge"></param>
-    /// <param name="takeCounterClockwise"></param>
-    /// <returns></returns>
-    public PcbStat DrawArcTo(EmoXY toPoint, decimal radiusX, decimal radiusY, decimal rotation = 0m, bool selectLarge = true, bool takeCounterClockwise = false) =>
-        With(Pcos.DrawArchTo(CurrentCoordinate, toPoint, radiusX: radiusX, radiusY: radiusY, rotation: rotation, selectLargeCircle: selectLarge, sweepFlag: takeCounterClockwise));
-
-    /// <summary>
-    /// Cubic <b>Bezier</b> curve even!
-    /// </summary>
-    /// <param name="vector"></param>
-    /// <param name="startControlOffset"></param>
-    /// <param name="endControlOffset"></param>
-    /// <returns></returns>
-    public PcbStat DrawCubicCurve(EmoXY vector, EmoXY startControlOffset, EmoXY endControlOffset) =>
-        With(Pcos.DrawCubicBezierCurve(CurrentCoordinate, vector: vector, startControlPointOffset: startControlOffset, endControlPointOffset: endControlOffset));
-
-
-    /// <summary>
-    /// <inheritdoc cref="DrawCubicCurve(HarbingerSvgCoordinateEmo, HarbingerSvgCoordinateEmo, HarbingerSvgCoordinateEmo)"/>
-    /// </summary>
-    /// <param name="toPoint"></param>
-    /// <param name="startControlPoint"></param>
-    /// <param name="endControlPoint"></param>
-    /// <returns></returns>
-    public PcbStat DrawCubicCurveTo(EmoXY toPoint, EmoXY startControlPoint, EmoXY endControlPoint) =>
-        With(Pcos.DrawCubicBezierCurveTo(CurrentCoordinate, toPoint: toPoint, startControlPoint: startControlPoint, endControlPoint: endControlPoint));
-
-    /// <summary>
-    /// Quadratic <b>Bezier</b> curve even!
-    /// </summary>
-    /// <param name="vector"></param>
-    /// <param name="controlOffset"></param>
-    /// <returns></returns>
-    public PcbStat DrawQuadraticCurve(EmoXY vector, EmoXY controlOffset) =>
-        With(Pcos.DrawQuadraticBezierCurve(CurrentCoordinate, vector: vector, controlPointOffset: controlOffset));
-
-
-    public PcbStat With(Pco command) => Continue(command).OrElse(() => command switch
+    public PcbStat With(Pco command) => command switch
     {
         PcoBezCub cub => WithCubicLast(cub),
         PcoBezQuad quad => WithQuadraticLast(quad),
         _ => WithOther(command)
-    });
+    };
 
 
     private PcbStatCub WithCubicLast(PcoBezCub cubicCommand) => new PcbStatCub(
@@ -119,84 +73,74 @@ public partial record HarbingerSvgPathCommanderState(Pco FirstCommand, Stack<Pco
         );
 
 
-    public Option<PcbStat> Continue(Pco command) => command switch
-    {
-        PcoBezCubCont cont => Continue(cont).As<PcbStat>(),
-        PcoBezQuadCont cont => Continue(cont).As<PcbStat>(),
-        _ => Option.None<PcbStat>()
-    };
 
-    public string BuildCommandString(string margin)
+    public IPcbStatEnd Close()
     {
-        var closed = ClosedOrClose();
-        var sb = new StringBuilder();
-        sb.Append("\n");
-        var allCommands = PreviousCommands
-            .Reverse()
-            .ToReadOnly();
-        foreach (var com in allCommands)
-            sb.Append($"{margin}{com.AsCommandString}\n");
-        return sb.ToString();
+        if (PreviousCommands.TryPeek(out var comm) && comm is PcoClose cl)
+            return new PcbStatEnd(CommandStrings, CurrentCoordinate);
+        var closeCommand = new PcoClose(CoordinateBefore: CurrentCoordinate, FirstCommand: FirstCommand);
+        var returnee = new PcbStatEnd(CommandStrings: AddCommandString(closeCommand), CurrentCoordinate: closeCommand.CoordinateAfter);
+        return returnee;
     }
 
-    public PcbStat Close() => With(new PcoClose(CurrentCoordinate, FirstCommand));
-
-    protected PcbStat ClosedOrClose() => PreviousCommands.TryPeek(out var comm) && comm is PcoClose cl ? 
-        this : 
-        Close();
+    public IPcbStatEnd FinishWithoutClosing() => new PcbStatEnd(CommandStrings: CommandStrings, CurrentCoordinate: CurrentCoordinate);
 
 
-    protected virtual Option<PcbStatCub> Continue(PcoBezCubCont cub) => Option.None<PcbStatCub>();
-    protected virtual Option<PcbStatQuad> Continue(PcoBezQuadCont cub) => Option.None<PcbStatQuad>();
-
-    protected IReadOnlyCollection<string> AddCommandString(Pco command) => CommandStrings.Prepend(command.AsCommandString).ToArray();
+    protected IReadOnlyCollection<string> AddCommandString(Pco command) => 
+        CommandStrings.Prepend(command.AsCommandString).ToArray();
 
     protected Stack<Pco> AddPrevious(Pco command)
     {
-        PreviousCommands.Push(command);
-        return PreviousCommands;
+        var returnee = PreviousCommands.CopyStack();
+        returnee.Push(command);
+        return returnee;
     }
 
 }
 
-public partial record HarbingerSvgPathCommanderStateLastCubic(Pco FirstCommand, Stack<Pco> PreviousCommands, PcoBezCub LastCommand, IReadOnlyCollection<string> CommandStrings, EmoXY CurrentCoordinate) : PcbStat(FirstCommand, PreviousCommands, CommandStrings, CurrentCoordinate)
+
+public partial record HarbingerSvgPathCommanderStateLastCubic(Pco FirstCommand, Stack<Pco> PreviousCommands, PcoBezCubLike LastCommand, IReadOnlyCollection<string> CommandStrings, EmoXY CurrentCoordinate) : 
+    PcbStat(FirstCommand, PreviousCommands, CommandStrings, CurrentCoordinate), IPcbStatCub
 {
     private static readonly PcoTyp[] _supportsTypes = BaseSupportsTypes.Append(PcoTyp.CubicBezierContinued).ToArray();
 
     public override PcoTyp[] SupportsTypes => _supportsTypes;
 
-    protected override Option<PcbStatCub> Continue(PcoBezCubCont cub) => Option.Some(
+    protected PcbStatCub WithContinued(PcoBezCubCont cub) => 
         new PcbStatCub(
             FirstCommand: FirstCommand,
-            LastCommand: LastCommand,
+            LastCommand: cub,
             CommandStrings: AddCommandString(cub),
             PreviousCommands: AddPrevious(cub),
             CurrentCoordinate: cub.CoordinateAfter
-            ));
+            );
 
 
 }
 
 
-public partial record HarbingerSvgPathCommanderStateLastQuadratic(Pco FirstCommand, Stack<Pco> PreviousCommands, PcoBezQuad LastCommand, IReadOnlyCollection<string> CommandStrings, EmoXY CurrentCoordinate) : PcbStat(FirstCommand, PreviousCommands, CommandStrings, CurrentCoordinate)
+public partial record HarbingerSvgPathCommanderStateLastQuadratic(Pco FirstCommand, Stack<Pco> PreviousCommands, PcoBezQuadLike LastCommand, IReadOnlyCollection<string> CommandStrings, EmoXY CurrentCoordinate) : 
+    PcbStat(FirstCommand, PreviousCommands, CommandStrings, CurrentCoordinate), IPcbStatQuad
 {
     public override PcoTyp[] SupportsTypes => _supportsTypes;
     private static readonly PcoTyp[] _supportsTypes = BaseSupportsTypes.Append(PcoTyp.QuadraticBezierContinued).ToArray();
-    protected override Option<PcbStatQuad> Continue(PcoBezQuadCont cub) => Option.Some(
+
+    protected PcbStatQuad WithContinued(PcoBezQuadCont quad) =>
         new PcbStatQuad(
             FirstCommand: FirstCommand,
-            LastCommand: LastCommand,
-            CommandStrings: AddCommandString(cub),
-            PreviousCommands: AddPrevious(cub),
-            CurrentCoordinate: cub.CoordinateAfter
-           )
-        );
+            LastCommand: quad,
+            CommandStrings: AddCommandString(quad),
+            PreviousCommands: AddPrevious(quad),
+            CurrentCoordinate: quad.CoordinateAfter
+            );
+
 
 }
 
 
 public static partial class HarbingerSvgPathCommanderStates
 {
-    public static PcbStat StartWith(PcoMove command) => new PcbStat(FirstCommand: command, PreviousCommands: new Stack<IHarbingerSvgPco>(), CommandStrings: new List<string>(), CurrentCoordinate: command.CoordinateAfter); 
+    public static PcbStat StartWith(PcoMove command) => 
+        new PcbStat(FirstCommand: command, PreviousCommands: new Stack<IHarbingerSvgPco>(), CommandStrings: new List<string>(), CurrentCoordinate: command.CoordinateAfter); 
 
 }

@@ -48,3 +48,14 @@ public record HarbingerSvgContinuedCubicBezierRelPco(EmoXY CoordinateBefore, Emo
         IsRelative: true,
         RelativeControlPoints: new PcoContContiCub(EndControlPoint, End: MoveTo));
 
+public union HarbingerSvgCubicBezierLikePco(PcoBezCub, PcoBezCubCont)
+{
+    public EmoXY LastControlPoint => this switch
+    {
+        PcoBezCubAbs cu => cu.EndControlPoint,
+        PcoBezCubRel cu => cu.EndControlPoint,
+        PcoBezCubContAbs cu => cu.EndControlPoint,
+        PcoBezCubContRel cu => cu.EndControlPoint,
+        _ => throw new Exception($"What even is this then? {this}")
+    };
+}

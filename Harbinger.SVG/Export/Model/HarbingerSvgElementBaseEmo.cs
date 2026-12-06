@@ -33,4 +33,11 @@ public abstract record HarbingerSvgElementBaseEmo(Option<EcoSpec> Style)
     protected static void FillerUp(MargSB sb, EmoElem elem) =>
         elem.FillInSvgText(sb.NextLevel());
 
+    protected abstract string ElementName { get; }
+
+    protected string ElementStartTag => $"<{ElementName}>";
+    protected string ElementEndTag => $"</{ElementName}>";
+
+    //protected string
+
 }

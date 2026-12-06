@@ -61,29 +61,29 @@ public static class HarbingerSvgPcos
 
 
     public static PcoBezQuad DrawQuadraticBezierCurve(this EmoXY fromPoint, EmoXY vector, EmoXY controlPointOffset) =>
-        new PcoBezQuadRel(
+        new HarbingerSvgQuadraticBezierRelPco(
             CoordinateBefore: fromPoint,
             ControlPoint: controlPointOffset,
             MoveTo: vector
             );
 
     public static PcoBezQuad DrawQuadraticBezierCurveTo(this EmoXY fromPoint, EmoXY toPoint, EmoXY controlPointOffset) =>
-        new PcoBezQuadAbs(
+        new HarbingerSvgQuadraticBezierAbsPco(
             CoordinateBefore: fromPoint,
             ControlPoint: controlPointOffset,
             MoveTo: toPoint
             );
 
-    public static PcoBezQuadCont ContinueQuadraticBezierCurve(this EmoXY fromPoint, EmoXY vector, EmoXY controlPointOffsetLast, EmoXY controlPointOffset) =>
-        new PcoBezQuadContRel(
+    public static HarbingerSvgContinuedQuadraticBezierPco ContinueQuadraticBezierCurve(this EmoXY fromPoint, EmoXY vector, EmoXY controlPointOffsetLast, EmoXY controlPointOffset) =>
+        new HarbingerSvgContinuedQuadraticBezierRelPco(
             CoordinateBefore: fromPoint,
             ControlPointLast: controlPointOffsetLast,
             ControlPoint: controlPointOffset,
             MoveTo: vector
             );
 
-    public static PcoBezQuadCont ContinueQuadraticBezierCurveTo(this EmoXY fromPoint, EmoXY toPoint, EmoXY controlPointLast, EmoXY controlPoint) =>
-        new PcoBezQuadContAbs(
+    public static HarbingerSvgContinuedQuadraticBezierPco ContinueQuadraticBezierCurveTo(this EmoXY fromPoint, EmoXY toPoint, EmoXY controlPointLast, EmoXY controlPoint) =>
+        new HarbingerSvgContinuedQuadraticBezierAbsPco(
             CoordinateBefore: fromPoint,
             ControlPointLast: controlPointLast,
             ControlPoint: controlPoint,
