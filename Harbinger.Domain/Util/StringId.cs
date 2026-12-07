@@ -39,7 +39,7 @@ public struct StringId
     }
 
 
-    public override bool Equals([NotNullWhen(true)] object? obj)
+    public override readonly bool Equals([NotNullWhen(true)] object? obj)
     {
         if (obj == null)
             return false;

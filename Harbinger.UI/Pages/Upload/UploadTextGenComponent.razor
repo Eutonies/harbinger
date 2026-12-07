@@ -1,21 +1,20 @@
 ﻿<div class="upload-text-gen-component">
-    <form class="upload-text-gen-form">
-        <div class="@(InputGrpClass("text"))">
-            <div class="@InputLabelClass("text")">Text</div>
-            <input class="@(InputClass("text"))" type="text" @bind="SvgText"  />
-        </div>
-        <div class="@(InputGrpClass("font"))">
-            <div class="@InputLabelClass("font")">Font</div>
-            <select class="@(InputClass("font"))" id="upload-text-gen-font-family-select" @bind="FontFamily">
-                @foreach(var fon in AvailableFonts)
-                {
-                    <option value="@fon.Id" style="font-family: '@fon.Name';">@fon.Name</option>
-                }
-            </select>
-        </div>
+    <div class="upload-text-gen-content">
+        <form class="upload-text-gen-form">
+            <div class="@(InputGrpClass("text"))">
+                <div class="@InputLabelClass("text")">Text</div>
+                <input class="@(InputClass("text"))" type="text" @bind="SvgText" style="font-family: '@(SelectedFont.Map(fo => fo.Name).OrElse(DefaultFontFamily))';" />
+            </div>
+            <div class="@(InputGrpClass("font"))">
+                <div class="@InputLabelClass("font")">Font</div>
+                <select class="@(InputClass("font"))" id="upload-text-gen-font-family-select" @bind="FontFamily" style="font-family: '@(SelectedFont.Map(fo => fo.Name).OrElse(DefaultFontFamily))';">
+                    @foreach (var fon in AvailableFonts)
+                    {
+                        <option value="@fon.Key" style="font-family: '@fon.Name';">@fon.Name</option>
+                    }
+                </select>
+            </div>
 
-    </form>
-
-
-
+        </form>
+    </div>
 </div>

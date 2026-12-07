@@ -33,10 +33,9 @@
 
 .upload-text-gen-container {
     position: absolute;
-    top: 20px;
+    top: 37px;
     left: 800px;
-    height: 800px;
+    aspect-ratio: 10 / 8;
     width: 700px;
     z-index: 100;
-    background-color: rgb(255,0,0);
 }

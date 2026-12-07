@@ -1,11 +1,13 @@
 
 using Harbinger.UI;
+using Harbinger.UI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddHarbingerFonts();
 
 var app = builder.Build();
 
