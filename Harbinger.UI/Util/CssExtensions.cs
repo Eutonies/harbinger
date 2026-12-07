@@ -10,5 +10,10 @@ public static class CssExtensions
         .Prepend(baseClss)
         .MakeString(" ");
 
+    public static string CssConcat(this string baseCls, params IEnumerable<string> vals) => vals
+        .Select(_ => _.Trim())
+        .WhereNot(string.IsNullOrWhiteSpace)
+        .MakeString("-")
+        .Cipe(_ => _.Length > 1, sufx => $"{baseCls}-{sufx}") ?? baseCls;
 
 }

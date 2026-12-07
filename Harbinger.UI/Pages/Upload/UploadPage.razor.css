@@ -30,3 +30,13 @@
     width: 700px;
     z-index: 4;
 }
+
+.upload-text-gen-container {
+    position: absolute;
+    top: 20px;
+    left: 800px;
+    height: 800px;
+    width: 700px;
+    z-index: 100;
+    background-color: rgb(255,0,0);
+}
