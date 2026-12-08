@@ -8,12 +8,12 @@ namespace Harbinger.SVG.Export.Model;
 
 public record HarbingerSvgEmo(
     EmoVP ViewPort,
+    string SvgId,
     Option<int> WidthInPixels,
     Option<int> HeightInPixels,
     Option<EcoSpec> Style,
-    Option<string> InputIdOverride,
-    IReadOnlyCollection<EmoElem> Elements
-    ) : EmoElem(Style: Style)
+    EmoElem[] Elements
+    ) : EmoElem(Style: Style, Content: Elements)
 {
 
 
@@ -25,40 +25,17 @@ public record HarbingerSvgEmo(
         return sb.ToString();
     }
 
-    protected override void FillInSvgText(MargSB sb)
-    {
-        var svgElementOpen = SvgElementStartString(viewPort: ViewPort, elementId: ElementId, width: WidthInPixels, height: HeightInPixels, margin: sb.Margin);
+    protected override Atv[] Attributes => [
+        Atts.String("xmlns", "http://www.w3.org/2000/svg"),
+        Atts.String("xmlns:svg", "http://www.w3.org/2000/svg"),
+        Atts.String("version", "1.1"),
+        Atts.Id(SvgId),
+     ];
 
-        foreach (var elm in Elements) 
-            FillerUp(sb, elm);
-        sb.AppendLine($"</svg>");
-    }
+    protected override Att[] OptionalAttributes => [
+        Atts.Height(HeightInPixels.MapVal(_ => _.ToDecimal())),
+        Atts.Width(WidthInPixels.MapVal(_ => _.ToDecimal()))
+        ];
 
-
-    private static string SvgElementStartString(EmoVP viewPort, string elementId, Option<int> width, Option<int> height, string margin = "")
-    {
-        var elements = new List<(string Name, Option<string> ValueOpt)>
-        {
-            ("viewBox", Option.Some(viewPort.PcoString)),
-            ("preserveAspectRatio", Option.Some("xMidYMid meet")),
-            ("id", Option.Some(elementId)),
-            ("width", width.Map(_ => _.ToString())),
-            ("height", height.Map(_ => _.ToString()))
-        };
-        var elemStrings = elements
-            .Select(_ => _.ValueOpt.Map(val => $"  {margin}{_.Name}=\"{val}\""))
-            .WhereNotNone();
-        var attributesString = elemStrings.MakeString("\n");
-        var returnee = SvgElementString(attributesString: attributesString, margin: margin);
-        return returnee;
-    }
-
-
-    private static string SvgElementString(string attributesString, string margin) => 
-$@"{margin}<?xml version=""1.0"" encoding=""UTF-8"" standalone=""no"" ?>
-{margin}<svg xmlns=""http://www.w3.org/2000/svg""
-{margin}  xmlns:svg=""http://www.w3.org/2000/svg""
-{margin}  version=""1.1""
-{attributesString}>";
-
+    protected override string ElementName => "svg";
 }

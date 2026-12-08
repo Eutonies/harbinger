@@ -11,53 +11,173 @@ namespace Harbinger.SVG.Export.Model;
 public interface IHarbingerSvgElementAttributeEmo
 {
     public string Name { get;  }
-    public Option<string> ValueString { get;  }
+    public Option<string> ValueStringOpt { get;  }
 
     public bool DoRender { get;}
 
-    string ElementText { get; }
+    string Label { get; }
+
+    Option<Atv> Transpose();
 }
 
-public abstract record HarbingerSvgElementAttributeBaseEmo(string Name, bool DeleteOnNoneValue = true) : EmoAtt
+
+public interface IHarbingerSvgElementAttributeEmo<T> : IHarbingerSvgElementAttributeEmo
 {
-    public abstract Option<string> ValueString { get; }
-    public virtual bool DoRender => DeleteOnNoneValue && ValueString.IsNone;
-    public virtual string ElementText => $"{Name}=\"{ValueString.OrElse("")}\"";
+    public Option<T> ValueOption { get; }
+    Option<IHarbingerSvgElementValuedAttributeEmo<T>> Tvanspose();
 }
 
-public abstract record HarbingerSvgElementAttributeEmo<T>(string Name, Option<T> ValueOption, bool DeleteOnNoneValue = true) : EmoAttBase(Name, DeleteOnNoneValue: DeleteOnNoneValue)
+public interface IHarbingerSvgElementValuedAttributeEmo : IHarbingerSvgElementAttributeEmo
+{
+    public string ValueString { get; }
+}
+public interface IHarbingerSvgElementValuedAttributeEmo<T> : IHarbingerSvgElementValuedAttributeEmo, IHarbingerSvgElementAttributeEmo<T>
+{
+    public T Value { get; }
+}
+
+
+
+public abstract record HarbingerSvgElementAttributeBaseEmo(string Name, bool DeleteOnNoneValue = true) : Att
+{
+    public abstract Option<string> ValueStringOpt { get; }
+    public virtual bool DoRender => DeleteOnNoneValue && ValueStringOpt.IsNone;
+    public virtual string Label => $"{Name}=\"{ValueStringOpt.OrElse("")}\"";
+
+    public abstract Option<Atv> Transpose();
+}
+
+public abstract record HarbingerSvgElementAttributeEmo<T>(string Name, Option<T> ValueOption, bool DeleteOnNoneValue = true) : AttBase(Name, DeleteOnNoneValue: DeleteOnNoneValue), IHarbingerSvgElementAttributeEmo<T>
 {
     protected abstract string Format(T value);
-    public override Option<string> ValueString => ValueOption.Map(Format);
+    public abstract Option<IHarbingerSvgElementValuedAttributeEmo<T>> Tvanspose();
+
+    public override Option<string> ValueStringOpt => ValueOption.Map(Format);
 }
-public record HarbingerSvgElementBoolAttributeEmo(string Name, Option<bool> BoolValue, bool DeleteOnNoneValue = true) :
-    HarbingerSvgElementAttributeEmo<bool>(Name, ValueOption: BoolValue, DeleteOnNoneValue: DeleteOnNoneValue)
+public record HarbingerSvgElementBoolAttributeEmo(string Name, Option<bool> BoolOption, bool DeleteOnNoneValue = true) :
+    HarbingerSvgElementAttributeEmo<bool>(Name, ValueOption: BoolOption, DeleteOnNoneValue: DeleteOnNoneValue)
 {
+    public override Option<Atv> Transpose() => Tvanspose()
+        .As<Atv>();
+
+    public override Option<IHarbingerSvgElementValuedAttributeEmo<bool>> Tvanspose() => BoolOption
+        .Map(bo => new AtvBool(Name, bo) as IHarbingerSvgElementValuedAttributeEmo<bool>);
+
+    protected override string Format(bool value) => value.ToString().ToLower();
+
+
+
+}
+public record HarbingerSvgElementBoolValuedAttributeEmo(string Name, bool BoolValue) :
+    HarbingerSvgElementBoolAttributeEmo(Name, BoolOption: Option.Some(BoolValue), DeleteOnNoneValue: false), IHarbingerSvgElementValuedAttributeEmo<bool>
+{
+    public bool Value => BoolValue;
+
+    private string? _valueString;
+    public string ValueString => _valueString ??= Format(BoolValue);
+
     protected override string Format(bool value) => value.ToString().ToLower();
 
 }
-public record HarbingerSvgElementStringAttributeEmo(string Name, Option<string> StringValue, bool DeleteOnNoneValue = true) :
-    HarbingerSvgElementAttributeEmo<string>(Name, ValueOption: StringValue, DeleteOnNoneValue: DeleteOnNoneValue)
+
+public record HarbingerSvgElementStringAttributeEmo(string Name, Option<string> StringOption, bool DeleteOnNoneValue = true) :
+    HarbingerSvgElementAttributeEmo<string>(Name, ValueOption: StringOption, DeleteOnNoneValue: DeleteOnNoneValue)
 {
+    public override Option<Atv> Transpose() => Tvanspose()
+        .As<Atv>();
+
+    public override Option<IHarbingerSvgElementValuedAttributeEmo<string>> Tvanspose() => StringOption
+        .Map(str => new AtvString(Name, str) as IHarbingerSvgElementValuedAttributeEmo<string>);
+
+    protected override string Format(string value) => value;
+
+}
+
+public record HarbingerSvgElementStringValuedAttributeEmo(string Name, string StringValue) :
+    HarbingerSvgElementStringAttributeEmo(Name, StringOption: Option.Some(StringValue), DeleteOnNoneValue: false), IHarbingerSvgElementValuedAttributeEmo<string>
+{
+    public string Value => StringValue;
+    public string ValueString => StringValue;
+
     protected override string Format(string value) => value;
 }
-public record HarbingerSvgElementIntegerAttributeEmo(string Name, Option<long> IntegerValue, bool DeleteOnNoneValue = true) :
-    HarbingerSvgElementAttributeEmo<long>(Name, ValueOption: IntegerValue, DeleteOnNoneValue: DeleteOnNoneValue)
+
+
+public record HarbingerSvgElementIntegerAttributeEmo(string Name, Option<long> IntegerOption, bool DeleteOnNoneValue = true) :
+    HarbingerSvgElementAttributeEmo<long>(Name, ValueOption: IntegerOption, DeleteOnNoneValue: DeleteOnNoneValue)
 {
     protected override string Format(long value) => value.PcoFormat();
+
+    public override Option<Atv> Transpose() => Tvanspose()
+        .As<Atv>();
+
+    public override Option<IHarbingerSvgElementValuedAttributeEmo<long>> Tvanspose() => IntegerOption
+        .Map(i => new AtvInt(Name, i) as IHarbingerSvgElementValuedAttributeEmo<long>);
+
 }
-public record HarbingerSvgElementDecimalAttributeEmo(string Name, Option<decimal> DecimalValue, bool DeleteOnNoneValue = true) :
-    HarbingerSvgElementAttributeEmo<decimal>(Name, ValueOption: DecimalValue, DeleteOnNoneValue: DeleteOnNoneValue)
+public record HarbingerSvgElementIntegerValuedAttributeEmo(string Name, long IntegerValue) :
+    HarbingerSvgElementIntegerAttributeEmo(Name, IntegerOption: Option.Some(IntegerValue), DeleteOnNoneValue: false), IHarbingerSvgElementValuedAttributeEmo<long>
 {
+    public long Value => IntegerValue;
+
+    private string? _valuedString;
+    public string ValueString => _valuedString ??= Format(IntegerValue);
+
+    protected override string Format(long value) => value.PcoFormat();
+}
+
+
+public record HarbingerSvgElementDecimalAttributeEmo(string Name, Option<decimal> DecimalOption, bool DeleteOnNoneValue = true) :
+    HarbingerSvgElementAttributeEmo<decimal>(Name, ValueOption: DecimalOption, DeleteOnNoneValue: DeleteOnNoneValue)
+{
+    protected override string Format(decimal value) => value.PcoFormat();
+
+    public override Option<Atv> Transpose() => Tvanspose()
+        .As<Atv>();
+
+    public override Option<IHarbingerSvgElementValuedAttributeEmo<decimal>> Tvanspose() => DecimalOption
+        .Map(dec => new AtvDec(Name, dec) as IHarbingerSvgElementValuedAttributeEmo<decimal>);
+
+}
+
+public record HarbingerSvgElementDecimalValuedAttributeEmo(string Name, decimal DecimalValue) :
+    HarbingerSvgElementDecimalAttributeEmo(Name, DecimalOption: Option.Some(DecimalValue), DeleteOnNoneValue: false), IHarbingerSvgElementValuedAttributeEmo<decimal>
+{
+    public decimal Value => DecimalValue;
+
+    private string? _valueString;
+    public string ValueString => _valueString ??= Format(Value);
+
     protected override string Format(decimal value) => value.PcoFormat();
 }
 
-public record HarbingerSvgElementStyleAttributeEmo(string Name, Option<EcoSpec> Style, bool DeleteOnNoneValue = true) : EmoAtt
+
+
+public record HarbingerSvgElementStyleAttributeEmo(string Name, Option<EcoSpec> StyleOption, bool DeleteOnNoneValue = true) : Att
 {
-    public Option<string> ValueString => Style.Map(_ => _.StyleString);
+    public Option<string> ValueStringOpt => StyleOption.Map(_ => _.StyleString);
 
     public bool DoRender => true;
 
-    public string ElementText => $"style=\"{ValueString.OrElse("")}\"";
+    public string Label => $"style=\"{ValueStringOpt.OrElse("")}\"";
+
+    public Option<Atv> Transpose() => Tvanspose()
+        .As<Atv>();
+
+    public Option<IHarbingerSvgElementValuedAttributeEmo<EcoSpec>> Tvanspose() => StyleOption
+        .Map(sy => new HarbingerSvgElementStyleValuedAttributeEmo(Name, sy) as IHarbingerSvgElementValuedAttributeEmo<EcoSpec>);
+
 }
 
+public record HarbingerSvgElementStyleValuedAttributeEmo(string Name, EcoSpec StyleValue) : 
+    HarbingerSvgElementStyleAttributeEmo(Name, StyleOption: Option.Some(StyleValue), DeleteOnNoneValue : false), IHarbingerSvgElementValuedAttributeEmo<EcoSpec>
+{
+
+    public EcoSpec Value => StyleValue;
+
+    private string? _valueString;
+    public string ValueString => _valueString ??= StyleValue.StyleString;
+
+    public Option<EcoSpec> ValueOption => Option.From(StyleValue);
+
+}

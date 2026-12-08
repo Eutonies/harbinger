@@ -17,3 +17,7 @@ public union HarbingerSvgTextPathPathEmo(EmoPath, EmoRefPath)
 {
 
 }
+
+public record HarbingerSvgTextPathElementEmoBuilder(
+    PcbStat PathBuilder
+    );

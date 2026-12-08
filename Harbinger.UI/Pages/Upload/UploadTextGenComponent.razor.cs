@@ -77,5 +77,14 @@ public partial class UploadTextGenComponent
         });
     }
 
+    private MarkupString CreateSvg()
+    {
+        var text = SvgText;
+        return new MarkupString(text);
+        
+
+
+    }
+
 
 }
