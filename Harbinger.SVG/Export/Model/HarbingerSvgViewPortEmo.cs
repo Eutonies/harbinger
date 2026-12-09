@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
+using Harbinger.Domain.Util;
 using Harbinger.SVG.Export.Model.Exporter;
 
 namespace Harbinger.SVG.Export.Model;
@@ -28,6 +29,10 @@ public union HarbingerSvgViewPortEmo(HarbingerSvgViewPortEmoDecimal, HarbingerSv
         EmoVPLong lo => longExt(lo)
     };
 
+    public static EmoVPDec Decimal(EmoXY upperLeft, EmoXY lowerRight) => new EmoVPDec(MinXDecimal: upperLeft.X, MinYDecimal: upperLeft.Y, MaxXDecimal: lowerRight.X, MaxYDecimal: lowerRight.Y);
+    public static EmoVPDec Decimal(EmoXY upperLeft, decimal width, decimal height) => Decimal(upperLeft: upperLeft, lowerRight: upperLeft + (width, height));
+    public static EmoVPLong Long(EmoXY upperLeft, EmoXY lowerRight) => new EmoVPLong(MinXLong: upperLeft.X.ToLong(), MinYLong: upperLeft.Y.ToLong(), MaxXLong: lowerRight.X.ToLong(), MaxYLong: lowerRight.Y.ToLong());
+    public static EmoVPLong Long(EmoXY upperLeft, long width, long height) => Long(upperLeft: upperLeft, lowerRight: upperLeft + (width, height));
 
 
 }

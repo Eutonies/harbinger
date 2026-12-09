@@ -61,3 +61,12 @@ public record HarbingerSvgElementCoreAttributesEmo(
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
 }
+
+
+public static class HarbingerSvgElementAttributeEmoExtensions
+{
+    public static IReadOnlyCollection<Atv> WithValues(this IEnumerable<Att> atts) => atts
+        .Select(att => att.Transpose())
+        .WhereNotNone();
+
+}

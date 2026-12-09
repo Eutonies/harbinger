@@ -25,7 +25,7 @@ public abstract record HarbingerSvgElementBaseEmo(Option<EcoSpec> Style, EmoElem
     private string? _elementId;
     public string ElementId => _elementId ??= ProduceElementId(_uniqueId);
 
-    protected virtual string ProduceElementId(long uniqueId) => $"harbinger-svg-element-{uniqueId}";
+    protected virtual string ProduceElementId(long uniqueId) => $"harbinger-svg-{ElementName.ToLower()}-{uniqueId}";
 
     protected virtual void FillInSvgText(MargSB stringBuilder)
     {

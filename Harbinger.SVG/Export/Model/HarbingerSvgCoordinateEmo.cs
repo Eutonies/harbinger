@@ -47,7 +47,11 @@ public union HarbingerSvgCoordinateEmo(HarbingerSvgCoordinateDecimalEmo, Harbing
 
 
     public static EmoXY operator +(EmoXY fst, EmoXY snd) => Operate(fst, snd, (f, s) => f + s, (f, s) => f + s);
+    public static EmoXY operator +(EmoXY fst, (decimal Width, decimal Height) snd) => fst + new EmoXYDec(snd.Width, snd.Height);
+    public static EmoXY operator +(EmoXY fst, (long Width, long Height) snd) => fst + new EmoXYLong(snd.Width, snd.Height);
     public static EmoXY operator -(EmoXY fst, EmoXY snd) => Operate(fst, snd, (f, s) => f + s, (f, s) => f + s);
+    public static EmoXY operator -(EmoXY fst, (decimal Width, decimal Height) snd) => fst - new EmoXYDec(snd.Width, snd.Height);
+    public static EmoXY operator -(EmoXY fst, (long Width, long Height) snd) => fst - new EmoXYLong(snd.Width, snd.Height);
     public static EmoXY operator *(EmoXY fst, long snd) => Operate(fst, snd, (f, s) =>  f * s.ToDecimal(), (f, s) => s.MultiplyAndConvert(f));
     public static EmoXY operator *(EmoXY fst, decimal snd) => Operate(fst, snd, (f, s) => f * s, (f, s) => (s * f).ToLong());
     public static EmoXY operator /(EmoXY fst, long snd) => Operate(fst, snd, (f, s) => f / s.ToDecimal(), (f, s) => (f / s.ToDecimal()).ToLong());

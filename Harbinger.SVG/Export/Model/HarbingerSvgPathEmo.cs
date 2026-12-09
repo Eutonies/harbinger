@@ -6,7 +6,7 @@ using Harbinger.Domain.Util;
 
 namespace Harbinger.SVG.Export.Model;
 
-public record HarbingerSvgPathElementEmo(string CommandString, Option<EcoSpec> Style) : EmoElem(Style, CommandString)
+public record HarbingerSvgPathEmo(string CommandString, Option<EcoSpec> Style) : EmoElem(Style, CommandString)
 {
     protected override string ElementName => throw new NotImplementedException();
 
