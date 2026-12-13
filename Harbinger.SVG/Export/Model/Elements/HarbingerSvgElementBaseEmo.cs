@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Text;
 
 using Harbinger.Domain.Util;
+using Harbinger.SVG.Export.Model.Attributes;
 
-namespace Harbinger.SVG.Export.Model;
+namespace Harbinger.SVG.Export.Model.Elements;
 
-public abstract record HarbingerSvgElementBaseEmo(Option<EcoSpec> Style, EmoElemCont Content)
+public abstract record HarbingerSvgElementBaseEmo(AttCommon CommonAttributes, EmoElemCont Content)
 {
     private static readonly object _idLock = new { };
     private static long _currentId = 0L;
@@ -22,8 +23,11 @@ public abstract record HarbingerSvgElementBaseEmo(Option<EcoSpec> Style, EmoElem
     private readonly long _uniqueId = NextId();
     public long UniqueId => _uniqueId;
 
-    private string? _elementId;
+    private string? _elementId = CommonAttributes.Id.ValueStringOpt.OptRef();
     public string ElementId => _elementId ??= ProduceElementId(_uniqueId);
+
+    private EmoRef? _reference;
+    public EmoRef Reference => _reference ??= new EmoRef(ElementId);
 
     protected virtual string ProduceElementId(long uniqueId) => $"harbinger-svg-{ElementName.ToLower()}-{uniqueId}";
 
@@ -49,22 +53,25 @@ public abstract record HarbingerSvgElementBaseEmo(Option<EcoSpec> Style, EmoElem
     protected virtual string ElementStartTag => $"<{ElementName} {AttributeString}>";
     protected virtual string ElementEndTag => $"</{ElementName}>";
 
-    protected abstract Atv[] Attributes { get; }
+    protected abstract IEnumerable<Att> Attributes { get; }
 
-    private IEnumerable<Atv> AttributesToUse => Attributes.Concat(AttributesFromOptionals)
-        .Pipe(atts => atts.Any(_ => _.Label.ToLower() == "id") ? atts : atts.Prepend(Atts.Id(ElementId)));
 
-    private string AttributeString => AttributesToUse
+    private string? _attributeString;
+    private string AttributeString => _attributeString ??= ValuedAttributes
         .Select(_ => $"{_.Label}=\"{_.ValueString}\"")
         .MakeString(" ");
 
+    private IReadOnlyCollection<Atv>? _valuedAttributes;
+    public IReadOnlyCollection<Atv> ValuedAttributes => _valuedAttributes ??= Attributes
+        .Pipe(elemsAtts => (
+            NamesDefined: elemsAtts.Select(_ => _.Name.ToLower()).ToHashSet(),
+            Valued: elemsAtts.WithValues()
+        )).Pipe(pa => (
+            ElemsAtts: pa.Valued,
+            Commons: CommonAttributes.ValuedAttributes
+                .WhereNot(att => pa.NamesDefined.Contains(att.Name.ToLower()))
+        )).Pipe(pa => pa.ElemsAtts.Concat(pa.Commons)).ToReadOnly();
 
-    private Atv[]? _attributesFromOptionals;
-    private Atv[] AttributesFromOptionals => _attributesFromOptionals ??= OptionalAttributes
-        .Select(_ => _.Transpose())
-        .WhereNotNone()
-        .ToArray();
 
-    protected virtual Att[] OptionalAttributes => [];
 
 }

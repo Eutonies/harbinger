@@ -11,10 +11,13 @@ public record HarbingerSvgPathCommanderEndState(IReadOnlyCollection<string> Comm
 {
     public PcoTyp[] SupportsTypes => [];
 
+    public IPcbStatEnd Close() => this;
+
     public string CompleteCommandString(string margin) => CommandStrings
         .Select(_ => $"{margin}{_}")
         .MakeString("\n");
-        
+
+    public IPcbStatEnd Finish() => this;
 
     public void WriteCompleteCommandString(MargSB marginStringBuilder)
     {
@@ -83,7 +86,7 @@ public partial record HarbingerSvgPathCommanderState(Pco FirstCommand, Stack<Pco
         return returnee;
     }
 
-    public IPcbStatEnd FinishWithoutClosing() => new PcbStatEnd(CommandStrings: CommandStrings, CurrentCoordinate: CurrentCoordinate);
+    public IPcbStatEnd Finish() => new PcbStatEnd(CommandStrings: CommandStrings, CurrentCoordinate: CurrentCoordinate);
 
 
     protected IReadOnlyCollection<string> AddCommandString(Pco command) => 
@@ -140,6 +143,8 @@ public partial record HarbingerSvgPathCommanderStateLastQuadratic(Pco FirstComma
 
 public static partial class HarbingerSvgPathCommanderStates
 {
+    public static PcbStat StartAt(EmoXY xy) =>
+        StartWith(new PcoMoveAbs(MoveTo: xy));
     public static PcbStat StartWith(PcoMove command) => 
         new PcbStat(FirstCommand: command, PreviousCommands: new Stack<IHarbingerSvgPco>(), CommandStrings: new List<string>(), CurrentCoordinate: command.CoordinateAfter); 
 

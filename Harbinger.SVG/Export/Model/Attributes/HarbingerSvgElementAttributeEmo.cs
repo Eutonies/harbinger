@@ -5,7 +5,7 @@ using System.Text;
 using Harbinger.Domain.Util;
 using Harbinger.SVG.Export.Model.Exporter;
 
-namespace Harbinger.SVG.Export.Model;
+namespace Harbinger.SVG.Export.Model.Attributes;
 
 
 public interface IHarbingerSvgElementAttributeEmo
@@ -18,6 +18,9 @@ public interface IHarbingerSvgElementAttributeEmo
     string Label { get; }
 
     Option<Atv> Transpose();
+
+    Att Or(Att other);
+    Att Or(Option<Atv> otherOpt);
 }
 
 
@@ -44,6 +47,8 @@ public abstract record HarbingerSvgElementAttributeBaseEmo(string Name, bool Del
     public virtual bool DoRender => DeleteOnNoneValue && ValueStringOpt.IsNone;
     public virtual string Label => $"{Name}=\"{ValueStringOpt.OrElse("")}\"";
 
+    public abstract Att Or(Att other);
+    public abstract Att Or(Option<Atv> otherOpt);
     public abstract Option<Atv> Transpose();
 }
 
@@ -53,6 +58,13 @@ public abstract record HarbingerSvgElementAttributeEmo<T>(string Name, Option<T>
     public abstract Option<IHarbingerSvgElementValuedAttributeEmo<T>> Tvanspose();
 
     public override Option<string> ValueStringOpt => ValueOption.Map(Format);
+
+    public override Att Or(Att other) => ValueOption
+        .Map(_ => this)
+        .As<Att>()
+        .OrElse(() => other);
+    public override Att Or(Option<Atv> otherOpt) => otherOpt.Map(Or).OrElse(() => this);
+
 }
 public record HarbingerSvgElementBoolAttributeEmo(string Name, Option<bool> BoolOption, bool DeleteOnNoneValue = true) :
     HarbingerSvgElementAttributeEmo<bool>(Name, ValueOption: BoolOption, DeleteOnNoneValue: DeleteOnNoneValue)
@@ -160,6 +172,33 @@ public record HarbingerSvgElementStyleAttributeEmo(string Name, Option<EcoSpec> 
     public bool DoRender => true;
 
     public string Label => $"style=\"{ValueStringOpt.OrElse("")}\"";
+
+    public Att Or(Att other)
+    {
+        if(other is AttStyle styl)
+        {
+            foreach(var oys in styl.StyleOption)
+            {
+                foreach (var mys in StyleOption)
+                {
+                    var returnStyle = EcoSpec.Of(
+                        fill: mys.Fill.Or(oys.Fill).OptRef(),
+                        stroke: mys.Stroke.Or(oys.Stroke).OptRef()
+                     );
+                    var returnStyleOption = Option.From(returnStyle)
+                        .Where(_ => _.HasValues);
+                    return new AttStyle(Name: Name, StyleOption: returnStyleOption, DeleteOnNoneValue: DeleteOnNoneValue);
+                }
+                return styl;
+            }
+        }
+        return this;
+    }
+
+    public Att Or(Option<Atv> otherOpt)
+    {
+        throw new NotImplementedException();
+    }
 
     public Option<Atv> Transpose() => Tvanspose()
         .As<Atv>();

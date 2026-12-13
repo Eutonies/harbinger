@@ -4,7 +4,7 @@ using System.Text;
 
 using Harbinger.Domain.Util;
 
-namespace Harbinger.SVG.Export.Model;
+namespace Harbinger.SVG.Export.Model.Elements;
 
 public union HarbingerSvgElementContentEmo(string, EmoElem[])
 {

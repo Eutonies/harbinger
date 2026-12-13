@@ -11,6 +11,14 @@ public record HarbingerCssSpecEco(
     Option<HarColor> Stroke
     )
 {
+    public static EcoSpec Of(
+        HarColor? fill = null,
+        HarColor? stroke = null
+        ) => new EcoSpec(Fill: Option.From(fill), Stroke: Option.From(stroke));
+
+    private readonly bool _hasValues = Fill.Any() || Stroke.Any();
+    public bool HasValues => _hasValues;
+
     private string? _styleString;
     public string StyleString => _styleString ??= new List<(string Name, Option<string> Value)>
     {

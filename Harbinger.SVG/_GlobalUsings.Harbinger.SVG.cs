@@ -13,37 +13,42 @@ global using EmoXY = Harbinger.SVG.Export.Model.HarbingerSvgCoordinateEmo;
 global using EmoXYDec = Harbinger.SVG.Export.Model.HarbingerSvgCoordinateDecimalEmo;
 global using EmoXYLong = Harbinger.SVG.Export.Model.HarbingerSvgCoordinateLongEmo;
 
-global using EmoElem = Harbinger.SVG.Export.Model.HarbingerSvgElementBaseEmo;
-global using EmoElemCont = Harbinger.SVG.Export.Model.HarbingerSvgElementContentEmo;
-global using EmoSvg = Harbinger.SVG.Export.Model.HarbingerSvgEmo;
+global using EmoElem = Harbinger.SVG.Export.Model.Elements.HarbingerSvgElementBaseEmo;
+global using EmoElemCont = Harbinger.SVG.Export.Model.Elements.HarbingerSvgElementContentEmo;
+global using EmoSvg = Harbinger.SVG.Export.Model.Elements.HarbingerSvgEmo;
 global using EmoVP = Harbinger.SVG.Export.Model.HarbingerSvgViewPortEmo;
 global using EmoVPDec = Harbinger.SVG.Export.Model.HarbingerSvgViewPortEmoDecimal;
 global using EmoVPLong = Harbinger.SVG.Export.Model.HarbingerSvgViewPortEmoLong;
-global using Att = Harbinger.SVG.Export.Model.IHarbingerSvgElementAttributeEmo;
-global using AttBase = Harbinger.SVG.Export.Model.HarbingerSvgElementAttributeBaseEmo;
-global using AttString = Harbinger.SVG.Export.Model.HarbingerSvgElementStringAttributeEmo;
-global using AtvString = Harbinger.SVG.Export.Model.HarbingerSvgElementStringValuedAttributeEmo;
-global using AttBool = Harbinger.SVG.Export.Model.HarbingerSvgElementBoolAttributeEmo;
-global using AtvBool = Harbinger.SVG.Export.Model.HarbingerSvgElementBoolValuedAttributeEmo;
-global using AttInt = Harbinger.SVG.Export.Model.HarbingerSvgElementIntegerAttributeEmo;
-global using AtvInt = Harbinger.SVG.Export.Model.HarbingerSvgElementIntegerValuedAttributeEmo;
-global using AttDec = Harbinger.SVG.Export.Model.HarbingerSvgElementDecimalAttributeEmo;
-global using AtvDec = Harbinger.SVG.Export.Model.HarbingerSvgElementDecimalValuedAttributeEmo;
-global using AttStyle = Harbinger.SVG.Export.Model.HarbingerSvgElementStyleAttributeEmo;
-global using AtvStyle = Harbinger.SVG.Export.Model.HarbingerSvgElementStyleAttributeEmo;
-global using Atv = Harbinger.SVG.Export.Model.IHarbingerSvgElementValuedAttributeEmo;
 
-global using Atts = Harbinger.SVG.Export.Model.HarbingerSvgElementAttributeEmos;
+
+global using Att = Harbinger.SVG.Export.Model.Attributes.IHarbingerSvgElementAttributeEmo;
+global using AttBase = Harbinger.SVG.Export.Model.Attributes.HarbingerSvgElementAttributeBaseEmo;
+global using AttString = Harbinger.SVG.Export.Model.Attributes.HarbingerSvgElementStringAttributeEmo;
+global using AtvString = Harbinger.SVG.Export.Model.Attributes.HarbingerSvgElementStringValuedAttributeEmo;
+global using AttBool = Harbinger.SVG.Export.Model.Attributes.HarbingerSvgElementBoolAttributeEmo;
+global using AtvBool = Harbinger.SVG.Export.Model.Attributes.HarbingerSvgElementBoolValuedAttributeEmo;
+global using AttInt = Harbinger.SVG.Export.Model.Attributes.HarbingerSvgElementIntegerAttributeEmo;
+global using AtvInt = Harbinger.SVG.Export.Model.Attributes.HarbingerSvgElementIntegerValuedAttributeEmo;
+global using AttDec = Harbinger.SVG.Export.Model.Attributes.HarbingerSvgElementDecimalAttributeEmo;
+global using AtvDec = Harbinger.SVG.Export.Model.Attributes.HarbingerSvgElementDecimalValuedAttributeEmo;
+global using AttStyle = Harbinger.SVG.Export.Model.Attributes.HarbingerSvgElementStyleAttributeEmo;
+global using AtvStyle = Harbinger.SVG.Export.Model.Attributes.HarbingerSvgElementStyleAttributeEmo;
+global using Atv = Harbinger.SVG.Export.Model.Attributes.IHarbingerSvgElementValuedAttributeEmo;
+global using Atts = Harbinger.SVG.Export.Model.Attributes.HarbingerSvgElementAttributeEmos;
+global using AttCommon = Harbinger.SVG.Export.Model.Attributes.HarbingerSvgElementCommonAttributesEmo;
 
 
 global using EmoRef = Harbinger.SVG.Export.Model.HarbingerSvgReferenceEmo;
-global using EmoRefPath = Harbinger.SVG.Export.Model.HarbingerSvgReferenceEmo<Harbinger.SVG.Export.Model.HarbingerSvgPathEmo>;
-global using EmoPath = Harbinger.SVG.Export.Model.HarbingerSvgPathEmo;
-global using EmoTextPath = Harbinger.SVG.Export.Model.HarbingerSvgTextPathEmo;
+global using EmoPath = Harbinger.SVG.Export.Model.Elements.HarbingerSvgPathEmo;
+global using EmoTextPath = Harbinger.SVG.Export.Model.Elements.HarbingerSvgTextPathEmo;
 global using EmoText = Harbinger.SVG.Export.Model.HarbingerSvgTextEmo;
-global using EmoTextPathPath = Harbinger.SVG.Export.Model.HarbingerSvgTextPathPathEmo;
+global using EmoTextPathPath = Harbinger.SVG.Export.Model.Elements.HarbingerSvgTextPathPathEmo;
 
-global using Emb = Harbinger.SVG.Export.Model.Builder.HarbingerSvgBuilder;
+global using Emb = Harbinger.SVG.Export.Model.Builder.IHarbingerSvgElementBuilder;
+global using EmbSvg = Harbinger.SVG.Export.Model.Builder.HarbingerSvgBuilder;
+global using EmbGroup = Harbinger.SVG.Export.Model.Builder.HarbingerSvgGroupBuilder;
+global using EmbPath = Harbinger.SVG.Export.Model.Builder.HarbingerSvgPathBuilder;
+global using EmbText = Harbinger.SVG.Export.Model.Builder.HarbingerSvgTextBuilder;
 
 global using Pco = Harbinger.SVG.Export.Model.PathCommand.IHarbingerSvgPco;
 global using Pcos = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgPcos;

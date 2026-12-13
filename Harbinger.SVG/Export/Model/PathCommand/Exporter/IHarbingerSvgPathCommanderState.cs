@@ -8,8 +8,9 @@ public interface IHarbingerSvgPathCommanderState
 {
     public IReadOnlyCollection<string> CommandStrings { get; }
     public EmoXY CurrentCoordinate { get; }
-
     public PcoTyp[] SupportsTypes { get; }
+    public IPcbStatEnd Close();
+    public IPcbStatEnd Finish();
 }
 
 public interface IHarbingerSvgPathCommanderStateEnd : IHarbingerSvgPathCommanderState

@@ -4,14 +4,9 @@ using System.Text;
 
 namespace Harbinger.SVG.Export.Model;
 
-public record HarbingerSvgReferenceEmo(string Href)
+public record HarbingerSvgReferenceEmo(string ReferenceId)
 {
+    private readonly string _attrString = ReferenceId.StartsWith("#") ? ReferenceId : $"#{ReferenceId}";
+    public string AttributeString => _attrString;
 
 }
-
-public record HarbingerSvgReferenceEmo<TEl> where TEl : EmoElem
-{
-
-}
-
-

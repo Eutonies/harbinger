@@ -4,16 +4,18 @@ using System.Text;
 
 using Harbinger.Domain.Util;
 
-namespace Harbinger.SVG.Export.Model;
+namespace Harbinger.SVG.Export.Model.Elements;
 
 public record HarbingerSvgEmo(
-    EmoVP ViewPort,
+    EmoVP ViewBox,
     string SvgId,
     Option<int> WidthInPixels,
     Option<int> HeightInPixels,
-    Option<EcoSpec> Style,
-    EmoElem[] Elements
-    ) : EmoElem(Style: Style, Content: Elements)
+    EmoElem[] Elements,
+    AttCommon CommonAttributes
+    ) : EmoElem(
+        CommonAttributes: CommonAttributes,
+        Content: Elements)
 {
 
 
@@ -25,17 +27,14 @@ public record HarbingerSvgEmo(
         return sb.ToString();
     }
 
-    protected override Atv[] Attributes => [
+    protected override Att[] Attributes => [
         Atts.String("xmlns", "http://www.w3.org/2000/svg"),
         Atts.String("xmlns:svg", "http://www.w3.org/2000/svg"),
         Atts.String("version", "1.1"),
-        Atts.Id(SvgId),
+        Atts.ViewBox(ViewBox),
+        Atts.Width(WidthInPixels),
+        Atts.Height(HeightInPixels)
      ];
-
-    protected override Att[] OptionalAttributes => [
-        Atts.Height(HeightInPixels.MapVal(_ => _.ToDecimal())),
-        Atts.Width(WidthInPixels.MapVal(_ => _.ToDecimal()))
-        ];
 
     protected override string ElementName => "svg";
 }
