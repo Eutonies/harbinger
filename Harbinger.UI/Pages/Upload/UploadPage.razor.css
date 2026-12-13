@@ -39,3 +39,12 @@
     width: 700px;
     z-index: 100;
 }
+
+.upload-render-svg-container {
+    position: absolute;
+    bottom: 10%;
+    left: 200px;
+    width: 60%;
+    height: 200px;
+
+}

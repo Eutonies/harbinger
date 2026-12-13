@@ -20,6 +20,9 @@ public partial class UploadTextGenComponent
     [Inject]
     public IHarbingerFontProvider FontProvider { get; set; }
 
+    [CascadingParameter]
+    public UploadSessionVmo Session { get; set; }
+
     private const string InputClassBase = "upload-text-gen-input";
     private static readonly string InputGroupClassBase = InputClassBase.CssConcat("grp");
     private static readonly string InputLabelClassBase = InputClassBase.CssConcat("label");
@@ -38,9 +41,12 @@ public partial class UploadTextGenComponent
         .FlatMap(nam => FontMap.GetOption(nam));
 
     private Option<MarkupString> _renderSvg = Option.None<MarkupString>();
+    public Option<MarkupString> RenderSvg => _renderSvg;
 
     private Task UpdateUIAsync() => InvokeAsync(StateHasChanged);
     private void UpdateUI() => _ = UpdateUIAsync();
+    private Task UpdateUIPageAsync() => Session.UpdateUiAsync();
+    private void UpdateUIPage() => _ = Session.UpdateUiAsync();
 
     private Task? _loadFontsTask;
 
@@ -52,6 +58,8 @@ public partial class UploadTextGenComponent
             if (field == value)
                 return;
             field = value;
+            UpdateUI();
+            UpdateOutput();
         }
     }
 
@@ -66,6 +74,7 @@ public partial class UploadTextGenComponent
             field = value;
             _selectedFontFamily = FontMap.GetOption(field);
             UpdateUI();
+            UpdateOutput();
         }
     }
 
@@ -83,9 +92,11 @@ public partial class UploadTextGenComponent
             field = value;
             var parsedColor = field.ParseHexColor();
             var parsedAColor = field.ParseHexAColor();
-            Console.WriteLine($"Color value update... Got: {field}, parsed to alpha color: {parsedAColor}, color: {parsedColor}");
             _selectedFontColor = Option.From(parsedAColor)
                 .Or(() => Option.From(parsedColor));
+            UpdateUI();
+            UpdateOutput();
+
         }
     }
 
@@ -106,11 +117,23 @@ public partial class UploadTextGenComponent
         _renderSvg = Option.From(CreateSvg());
     }
 
+    private void UpdateOutput()
+    {
+        _renderSvg = Option.From(CreateSvg());
+        UpdateUIPage();
+
+    }
+
     private const string SvgId = "harbinger-uploader-text-render";
 
     private MarkupString CreateSvg()
     {
-        EmbContext.Set(fontFamily: _selectedFontFamily.OptRef(), fontSize: EcoFontSize.Rem(1m), fontColor: _selectedFontColor.OptRef());
+        EmbContext.Set(
+            fontFamily: _selectedFontFamily.OptRef(), 
+            fontSize: EcoFontSize.Rem(1m), 
+            fontColor: _selectedFontColor.OptRef()
+        );
+
         var viewBox = EmoVP.Long(EmoXY.Long(0, 0), EmoXY.Long(1000, 1000));
         var builder = EmbSvg.From(svgId: SvgId, viewBox)
             .WithClass(SvgId)
@@ -120,9 +143,6 @@ public partial class UploadTextGenComponent
 
         var text = svgText;
         return new MarkupString(text);
-        
-
-
     }
 
 

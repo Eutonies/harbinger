@@ -45,7 +45,7 @@ public abstract record HarbingerSvgElementAttributeBaseEmo(string Name, bool Del
 {
     public abstract Option<string> ValueStringOpt { get; }
     public virtual bool DoRender => DeleteOnNoneValue && ValueStringOpt.IsNone;
-    public virtual string Label => $"{Name}=\"{ValueStringOpt.OrElse("")}\"";
+    public virtual string Label => Name;
 
     public abstract Att Or(Att other);
     public abstract Att Or(Option<Atv> otherOpt);
@@ -165,13 +165,13 @@ public record HarbingerSvgElementDecimalValuedAttributeEmo(string Name, decimal 
 
 
 
-public record HarbingerSvgElementStyleAttributeEmo(string Name, Option<EcoSpec> StyleOption, bool DeleteOnNoneValue = true) : Att
+public record HarbingerSvgElementStyleAttributeEmo(Option<EcoSpec> StyleOption, string Name = Atts.Names.Style, bool DeleteOnNoneValue = true) : Att
 {
     public Option<string> ValueStringOpt => StyleOption.Map(_ => _.StyleString);
 
     public bool DoRender => true;
 
-    public string Label => $"style=\"{ValueStringOpt.OrElse("")}\"";
+    public string Label => Name;
 
     public Att Or(Att other)
     {
@@ -204,12 +204,12 @@ public record HarbingerSvgElementStyleAttributeEmo(string Name, Option<EcoSpec> 
         .As<Atv>();
 
     public Option<IHarbingerSvgElementValuedAttributeEmo<EcoSpec>> Tvanspose() => StyleOption
-        .Map(sy => new HarbingerSvgElementStyleValuedAttributeEmo(Name, sy) as IHarbingerSvgElementValuedAttributeEmo<EcoSpec>);
+        .Map(sy => new HarbingerSvgElementStyleValuedAttributeEmo(sy, Name: Name) as IHarbingerSvgElementValuedAttributeEmo<EcoSpec>);
 
 }
 
-public record HarbingerSvgElementStyleValuedAttributeEmo(string Name, EcoSpec StyleValue) : 
-    HarbingerSvgElementStyleAttributeEmo(Name, StyleOption: Option.Some(StyleValue), DeleteOnNoneValue : false), IHarbingerSvgElementValuedAttributeEmo<EcoSpec>
+public record HarbingerSvgElementStyleValuedAttributeEmo(EcoSpec StyleValue, string Name = Atts.Names.Style) : 
+    HarbingerSvgElementStyleAttributeEmo(StyleOption: Option.Some(StyleValue), Name: Name, DeleteOnNoneValue : false), IHarbingerSvgElementValuedAttributeEmo<EcoSpec>
 {
 
     public EcoSpec Value => StyleValue;

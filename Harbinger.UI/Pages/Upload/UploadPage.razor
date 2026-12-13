@@ -11,7 +11,13 @@
         <UploadScreenComponent></UploadScreenComponent>
     </div>
     <div class="upload-text-gen-container">
-        <UploadTextGenComponent></UploadTextGenComponent>
+        <UploadTextGenComponent @ref="_textGen"></UploadTextGenComponent>
     </div>
+    @foreach(var svg in RenderSvg)
+    {
+        <div class="upload-render-svg-container">
+            @svg
+        </div>
+    }
 </CascadingValue>
 

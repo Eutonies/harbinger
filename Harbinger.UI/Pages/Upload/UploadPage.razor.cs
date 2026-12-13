@@ -2,6 +2,8 @@
 using Harbinger.Domain.Util;
 using Harbinger.UI.Persistence.Strip;
 
+using Microsoft.AspNetCore.Components;
+
 namespace Harbinger.UI.Pages.Upload;
 
 public partial class UploadPage
@@ -9,7 +11,9 @@ public partial class UploadPage
 
     private UploadSessionVmo? _session;
     private UploadSessionVmo Session => _session ??= new UploadSessionVmo(UiUpdateTask: () => InvokeAsync(StateHasChanged));
-
+    private UploadTextGenComponent? _textGen;
+    private Option<MarkupString> RenderSvg => Option.From(_textGen)
+        .FlatMap(_ => _.RenderSvg);
 
     protected override async Task OnParametersSetAsync()
     {
