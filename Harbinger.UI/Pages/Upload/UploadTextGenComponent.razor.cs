@@ -37,6 +37,8 @@ public partial class UploadTextGenComponent
         .WhereNot(string.IsNullOrWhiteSpace)
         .FlatMap(nam => FontMap.GetOption(nam));
 
+    private Option<MarkupString> _renderSvg = Option.None<MarkupString>();
+
     private Task UpdateUIAsync() => InvokeAsync(StateHasChanged);
     private void UpdateUI() => _ = UpdateUIAsync();
 
@@ -53,6 +55,7 @@ public partial class UploadTextGenComponent
         }
     }
 
+    private Option<HarFont> _selectedFontFamily = Option.None<HarFont>();
     private string FontFamily
     {
         get => field;
@@ -61,7 +64,28 @@ public partial class UploadTextGenComponent
             if (field == value)
                 return;
             field = value;
+            _selectedFontFamily = FontMap.GetOption(field);
             UpdateUI();
+        }
+    }
+
+
+    private Option<HarColor> _selectedFontColor = Option.None<HarColor>();
+    private string FontColor
+    {
+        get => field;
+        set
+        {
+            if (field == null)
+                field = "";
+            if (field == value)
+                return;
+            field = value;
+            var parsedColor = field.ParseHexColor();
+            var parsedAColor = field.ParseHexAColor();
+            Console.WriteLine($"Color value update... Got: {field}, parsed to alpha color: {parsedAColor}, color: {parsedColor}");
+            _selectedFontColor = Option.From(parsedAColor)
+                .Or(() => Option.From(parsedColor));
         }
     }
 
@@ -77,9 +101,24 @@ public partial class UploadTextGenComponent
         });
     }
 
+    private void OnRunRenderClicked()
+    {
+        _renderSvg = Option.From(CreateSvg());
+    }
+
+    private const string SvgId = "harbinger-uploader-text-render";
+
     private MarkupString CreateSvg()
     {
-        var text = SvgText;
+        EmbContext.Set(fontFamily: _selectedFontFamily.OptRef(), fontSize: EcoFontSize.Rem(1m), fontColor: _selectedFontColor.OptRef());
+        var viewBox = EmoVP.Long(EmoXY.Long(0, 0), EmoXY.Long(1000, 1000));
+        var builder = EmbSvg.From(svgId: SvgId, viewBox)
+            .WithClass(SvgId)
+            .WithText("Suneste", at: EmoXY.Long(200,200));
+        var buildet = builder.Build();
+        var svgText = buildet.ExportToText(noOfSpaces: 0, defaultIncreaseInSpaces: 2);
+
+        var text = svgText;
         return new MarkupString(text);
         
 

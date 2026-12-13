@@ -4,10 +4,11 @@ global using System.Numerics;
 global using SpaCom = Harbinger.SVG.Model.Commands.PathCommand;
 global using SpaComClose = Harbinger.SVG.Model.Commands.ClosePathCommand;
 
+
 global using EcoSpec = Harbinger.SVG.Export.Model.Css.HarbingerCssSpecEco;
-global using EcoVal = Harbinger.SVG.Export.Model.Css.HarbingerCssValueEco;
-global using EcoValUnit = Harbinger.SVG.Export.Model.Css.HarbingerCssUnitValueEmo;
 global using EcoUnit = Harbinger.SVG.Export.Model.Css.HarbingerCssUnitTypeEco;
+global using EcoFontSize = Harbinger.SVG.Export.Model.Css.HarbingerCssFontSizeEco;
+
 
 global using EmoXY = Harbinger.SVG.Export.Model.HarbingerSvgCoordinateEmo;
 global using EmoXYDec = Harbinger.SVG.Export.Model.HarbingerSvgCoordinateDecimalEmo;
@@ -49,6 +50,9 @@ global using EmbSvg = Harbinger.SVG.Export.Model.Builder.HarbingerSvgBuilder;
 global using EmbGroup = Harbinger.SVG.Export.Model.Builder.HarbingerSvgGroupBuilder;
 global using EmbPath = Harbinger.SVG.Export.Model.Builder.HarbingerSvgPathBuilder;
 global using EmbText = Harbinger.SVG.Export.Model.Builder.HarbingerSvgTextBuilder;
+global using EmbTextPath = Harbinger.SVG.Export.Model.Builder.HarbingerSvgTextPathBuilder;
+
+global using EmbContext = Harbinger.SVG.Export.Model.Builder.HarbingerSvgBuilderContext;
 
 global using Pco = Harbinger.SVG.Export.Model.PathCommand.IHarbingerSvgPco;
 global using Pcos = Harbinger.SVG.Export.Model.PathCommand.HarbingerSvgPcos;

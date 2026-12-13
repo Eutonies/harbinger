@@ -14,7 +14,16 @@
                     }
                 </select>
             </div>
-
+            <div class="@(InputGrpClass("color"))">
+                <div class="@InputLabelClass("color")">Color</div>
+                <input class="@(InputClass("color"))" type="color" @bind="FontColor" alpha="alpha" />
+            </div>
+            
+            <div class="@(InputGrpClass("execute"))">
+                <button type="button" @onclick="OnRunRenderClicked">
+                    <div class="@InputLabelClass("execute")">Generate</div>
+                </button>
+            </div>
         </form>
     </div>
 </div>

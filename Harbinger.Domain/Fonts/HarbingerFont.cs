@@ -20,4 +20,6 @@ public record HarbingerFont(
 
     public override int GetHashCode() => Id.GetHashCode();
 
+    public string CssValue => $"{Name}";
+
 }

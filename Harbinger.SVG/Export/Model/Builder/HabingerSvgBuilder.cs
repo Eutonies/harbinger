@@ -8,84 +8,24 @@ using Harbinger.SVG.Export.Model.Elements;
 
 namespace Harbinger.SVG.Export.Model.Builder;
 
-public interface IHarbingerSvgElementBuilder
-{
-
-}
-public interface IHarbingerSvgElementBuilder<TElem, TBuild> : IHarbingerSvgElementBuilder
-    where TElem : EmoElem 
-    where TBuild : IHarbingerSvgElementBuilder<TElem, TBuild>
-{
-    TBuild WithAttributes(params IEnumerable<Att> attributes);
-    TElem Build();
-
-}
-
-public interface IHabingerSvgElementBuilderSpawner<TElemSelf, TBuildSelf, TElem, TBuildElem> 
-    where TElemSelf : EmoElem 
-    where TBuildSelf : IHarbingerSvgElementBuilder<TElemSelf, TBuildSelf>
-    where TElem : EmoElem
-    where TBuildElem : IHarbingerSvgElementBuilder<TElem, TBuildElem>
-{
-
-    TBuildSelf WithChild(Func<TBuildElem, TElem> childerBuilder);
-}
 
 
-public abstract record HarbingerSvgElementBuilderBase<TElem, TBuild> : IHarbingerSvgElementBuilder<TElem, TBuild>
-    where TElem : EmoElem
-    where TBuild : HarbingerSvgElementBuilderBase<TElem, TBuild>
-{
-    protected abstract TBuild Self { get; }
-    private readonly List<EmoElem> _children = [];
-    private readonly List<Att> _attributes = [];
-    private AttCommon _commonAttributes = AttCommon.Empty;
-    public AttCommon CommonAttributes => _commonAttributes;
-
-    protected virtual IReadOnlyCollection<EmoElem> Children => _children.ToArray();
-    protected virtual IReadOnlyCollection<Att> Attributes => _attributes.ToArray();
-    protected virtual IReadOnlyCollection<Atv> ValuedAttributes => _attributes.WithValues();
 
 
-    protected virtual TBuild WithChildren<TChild>(params IEnumerable<TChild> children) where TChild : EmoElem
-    {
-        _children.AddRange(children);
-        return Self;
-    }
-
-    protected virtual TBuild WithChildBuilder<TChild, TChildBuild>(TChildBuild builder, Func<TChildBuild, TChild> childBuilder)
-        where TChild : EmoElem
-        where TChildBuild : IHarbingerSvgElementBuilder<TChild, TChildBuild> => WithChildren(childBuilder(builder));
-    public virtual TBuild WithAttributes(params IEnumerable<Att> attributes) 
-    {
-        var existing = _attributes
-            .Select(_ => _.Name.ToLower())
-            .ToHashSet();
-        _attributes.AddRange(attributes.WhereNot(_ => existing.Contains(_.Name.ToLower())));
-        return Self;
-    }
-
-    public virtual TBuild WithCommonAttributes(AttCommon atts)
-    {
-        _commonAttributes = _commonAttributes.With(atts);
-        return Self;
-    }
-
-    public virtual TBuild WithId(string id) => WithCommonAttributes(AttCommon.Of(id: id));
-    public virtual TBuild WithClass(string clazz) => WithCommonAttributes(AttCommon.Of(clasz: clazz));
-    public virtual TBuild WithStyle(EcoSpec style) => WithCommonAttributes(AttCommon.Of(style: style));
-
-    public abstract TElem Build();
-}
-
-
-public record HarbingerSvgBuilder(EmoVP ViewBox, string SvgId, Option<decimal> WidthOpt, Option<decimal> HeightOpt) : HarbingerSvgElementBuilderBase<EmoSvg, EmbSvg>
+public record HarbingerSvgBuilder(EmoVP ViewBox, string SvgId, Option<decimal> WidthOpt, Option<decimal> HeightOpt) : 
+    HarbingerSvgElementBuilderBase<EmoSvg, EmbSvg>
 {
     protected override EmbSvg Self => this;
 
     public static HarbingerSvgBuilder From(string svgId, EmoXY viewBoxUpperLeftCorner, decimal viewBoxWidth, decimal viewBoxHeight, decimal? svgWidth = null, decimal? svgHeight = null) => new HarbingerSvgBuilder(
         SvgId: svgId,
         ViewBox: EmoVP.Decimal(viewBoxUpperLeftCorner, viewBoxWidth, viewBoxHeight),
+        WidthOpt: Option.FromVal(svgWidth),
+        HeightOpt: Option.FromVal(svgHeight)
+        );
+    public static HarbingerSvgBuilder From(string svgId, EmoVP viewBox, decimal? svgWidth = null, decimal? svgHeight = null) => new HarbingerSvgBuilder(
+        SvgId: svgId,
+        ViewBox: viewBox,
         WidthOpt: Option.FromVal(svgWidth),
         HeightOpt: Option.FromVal(svgHeight)
         );
@@ -102,6 +42,29 @@ public record HarbingerSvgBuilder(EmoVP ViewBox, string SvgId, Option<decimal> W
         Elements: Children.ToArray(),
         CommonAttributes: CommonAttributes);
 
+    public EmbSvg WithText(
+        string text,
+        EmoXY at,
+        string? clss = null,
+        HarColor? color = null,
+        HarFont? font = null,
+        EcoFontSize? fontSize = null
+        ) => WithChildren(new EmoText(Text: text, StartPoint: at, CommonAttributes: AttCommon.Of(
+            clasz: clss,
+            style: EcoSpec.Of(
+                stroke: color,
+                fontFamily: font,
+                fontSize: fontSize)
+            )));
+    public EmbSvg WithText(
+        string text,
+        EmoXY at,
+        Func<EmbText, EmbText> builder
+        ) => WithText(new EmbText(text, at).Pipe(builder).WithContext().Build());
+
+    public EmbSvg WithText(EmoText text) => WithChildren(text);
+
+    public override EmbSvg WithContext() => Self;
 }
 
 public record HarbingerSvgTextBuilder(string Text, EmoXY StartPoint) : HarbingerSvgElementBuilderBase<EmoText, HarbingerSvgTextBuilder>
@@ -109,7 +72,38 @@ public record HarbingerSvgTextBuilder(string Text, EmoXY StartPoint) : Harbinger
     protected override EmbText Self => this;
     public override EmoText Build() => new EmoText(Text: Text, StartPoint: StartPoint, CommonAttributes: CommonAttributes);
 
+    public override EmbText WithContext() => EmbContext.Current
+        .Pipe(cont => WithFont(fontOpt: cont.FontFamily, fontSizeOpt: cont.FontSize, fontColorOpt: cont.FontColor));
+
 }
+
+public record HarbingerSvgTextPathBuilder(string Text, EmoTextPathPath Path) : HarbingerSvgElementBuilderBase<EmoTextPath, EmbTextPath>
+{
+
+    private EmoTextPathPath _currentPath = Path;
+    protected override EmbTextPath Self => this;
+    public override EmoTextPath Build() => new EmoTextPath(Text: Text, Path: _currentPath, CommonAttributes: CommonAttributes);
+
+    public override EmbTextPath WithContext() => EmbContext.Current
+        .Pipe(cont => WithStroke(cont.Stroke)
+                     .WithFont(fontOpt: cont.FontFamily, fontSizeOpt: cont.FontSize, fontColorOpt: cont.FontColor)
+        );
+
+
+    public EmbTextPath WithPath(EmoRef reff)
+    {
+        _currentPath = reff;
+        return Self;
+    }
+    public EmbTextPath WithPath(EmoXY startAt, Func<PcbStat, IPcbStatEnd> drawer)
+    {
+        var pathBuilder = PcbStats.StartAt(startAt);
+        _currentPath = drawer(pathBuilder);
+        return Self;
+    }
+
+}
+
 
 public record HarbingerSvgPathBuilder(IEnumerable<PcbStat> InputBuilds, string Margin = "  ") : HarbingerSvgElementBuilderBase<EmoPath, HarbingerSvgPathBuilder>
 {
@@ -141,6 +135,10 @@ public record HarbingerSvgPathBuilder(IEnumerable<PcbStat> InputBuilds, string M
         .Pipe(stat => drawer(stat))
         .Pipe(WithCommand);
 
+    public override EmbPath WithContext() => EmbContext.Current
+        .Pipe(cont => WithStroke(strokeOpt: cont.Stroke)
+                     .WithFill(fillOpt: cont.Fill)
+        );
 
 }
 public record HarbingerSvgGroupBuilder(params IEnumerable<EmoElem> InputChildren) : HarbingerSvgElementBuilderBase<HarbingerSvgGroupEmo, HarbingerSvgGroupBuilder>
@@ -149,5 +147,8 @@ public record HarbingerSvgGroupBuilder(params IEnumerable<EmoElem> InputChildren
     public IReadOnlyCollection<EmoElem> Contained => _children.ToReadOnly(); 
     protected override HarbingerSvgGroupBuilder Self => this;
     public override HarbingerSvgGroupEmo Build() => new HarbingerSvgGroupEmo(_children.ToArray(), CommonAttributes: CommonAttributes);
+    public EmbGroup With(params IEnumerable<EmoElem> elements) => WithChildren(elements);
+
+    public override EmbGroup WithContext() => Self;
 
 }

@@ -39,4 +39,7 @@ public record HarbingerMarginStringBuilder
             writer: _writer.NextLevel(increaseBy: increaseSpaceBy ?? DefaultIncreaseInSpaces)
         ) { DefaultIncreaseInSpaces = DefaultIncreaseInSpaces } ;
 
+    public override string ToString() => _sb.ToString();
+
+
 }

@@ -23,7 +23,8 @@ public record HarbingerSvgCoordinateLongEmo(long XLong, long YLong)
 
 public union HarbingerSvgCoordinateEmo(HarbingerSvgCoordinateDecimalEmo, HarbingerSvgCoordinateLongEmo)
 {
-
+    public static EmoXY Dec(decimal x, decimal y) => new EmoXYDec(x, y);
+    public static EmoXY Long(long x, long y) => new EmoXYLong(x, y);
 
     public decimal X => Get(dec => dec.XDecimal, lo => lo.XLong.ToDecimal());
     public decimal Y => Get(dec => dec.YDecimal, lo => lo.YLong.ToDecimal());
