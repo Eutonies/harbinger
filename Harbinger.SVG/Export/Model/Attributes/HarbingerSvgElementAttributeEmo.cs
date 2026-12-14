@@ -101,7 +101,7 @@ public record HarbingerSvgElementStringAttributeEmo(string Name, Option<string> 
     public override Option<IHarbingerSvgElementValuedAttributeEmo<string>> Tvanspose() => StringOption
         .Map(str => new AtvString(Name, str) as IHarbingerSvgElementValuedAttributeEmo<string>);
 
-    protected override string Format(string value) => value;
+    protected override string Format(string value) => $"'{value}'";
 
 }
 
@@ -111,7 +111,6 @@ public record HarbingerSvgElementStringValuedAttributeEmo(string Name, string St
     public string Value => StringValue;
     public string ValueString => StringValue;
 
-    protected override string Format(string value) => value;
 }
 
 

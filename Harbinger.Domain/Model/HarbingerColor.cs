@@ -13,8 +13,8 @@ namespace Harbinger.Domain.Model;
 public record HarbingerColor(ushort Red, ushort Green, ushort Blue, ushort Alpha)
 {
 
-
-    public override string ToString() => $"rgba({Red}, {Green}, {Blue}, {Alpha})";
+    private static readonly CultureInfo EnUs = CultureInfo.GetCultureInfo("en-US");
+    public override string ToString() => $"rgba({Red}, {Green}, {Blue}, {Alpha.DivideByWithDecimals(256).ToString("F4", EnUs)})";
 
     public string ToHexString => $"#{Red.HexString}{Green.HexString}{Blue.HexString}{Alpha.HexString}";
 
@@ -103,7 +103,7 @@ public static class HarbingerColorExtensions
     private static ushort NormalizeMagickColorValue(this ushort magshort) =>
         Convert.ToUInt16(Math.Round((magshort / UShortMaxD) * TwoFittySizD));
 
-    public static HarbingerColor ToColor(this ushort[] arr) => arr.Length == 4 ? new HarbingerColor(arr[0], arr[1], arr[2], arr[3]) : new HarbingerColor(arr[0], arr[1], arr[2], 0);
+    public static HarbingerColor ToColor(this ushort[] arr) => arr.Length == 4 ? new HarbingerColor(arr[0], arr[1], arr[2], arr[3]) : new HarbingerColor(arr[0], arr[1], arr[2], 255);
 
     public static HarbingerColor AvgPix(this IEnumerable<HarbingerColor> input) => input
         .Cipe(

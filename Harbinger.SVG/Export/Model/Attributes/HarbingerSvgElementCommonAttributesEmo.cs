@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
 
 using Harbinger.Domain.Util;
@@ -14,6 +15,16 @@ public record HarbingerSvgElementCommonAttributesEmo(
     ) : IEnumerable<Att>
 {
     public static readonly AttCommon Empty = Of();
+    private static readonly IReadOnlySet<string> _commonAttributeNameKeys = typeof(AttCommon)
+        .GetConstructors(BindingFlags.Public | BindingFlags.NonPublic)
+        .SelectMany(cons => cons.GetParameters())
+        .Select(_ => Option.From(_.Name))
+        .WhereNotNone()
+        .Select(_ => _.KeyIt())
+        .ToHashSet();
+
+    public static bool IsCommonAttributeName(string attrName) => _commonAttributeNameKeys.Contains(attrName.KeyIt());
+
 
     public static AttCommon Of(
         string? id = null,
@@ -31,6 +42,14 @@ public record HarbingerSvgElementCommonAttributesEmo(
         EcoSpec? style = null
         ) => Of(id: id, clasz: clasz, style: style)
             .Pipe(With);
+
+    public AttCommon With(Att attribute) => attribute.Name.KeyIt() switch
+    {
+        string str when str == Atts.Names.Id => With(id: attribute.ValueStringOpt.OptRef()),
+        string str when str == Atts.Names.Class => With(clasz: attribute.ValueStringOpt.OptRef()),
+        string str when str == Atts.Names.Style && attribute is AttStyle stylAtt => With(style: stylAtt.StyleOption.OptRef()),
+        _ => this
+    };
 
     public AttCommon With(AttCommon oth) => new AttCommon(
         Id: oth.Id.Or(Id),

@@ -16,4 +16,6 @@ public static class StringExtensions
     public static string ToSpaces(this int noOfTimes) => noOfTimes.Repeat(" ");
 
 
+    public static string KeyIt(this string idString) => idString.ToLower().Trim();
+
 }

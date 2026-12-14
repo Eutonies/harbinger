@@ -1,0 +1,16 @@
+{
+  "version": "3.0",
+  "defaultProvider": "filesystem",
+  "libraries": [
+    {
+      "library": "C:/temp2/Coloris-0.26.0/Dist",
+      "destination": "wwwroot/lib/coloris-0.26.0",
+      "files": [
+        "coloris.css",
+        "coloris.js",
+        "coloris.min.css",
+        "coloris.min.js"
+      ]
+    }
+  ]
+}

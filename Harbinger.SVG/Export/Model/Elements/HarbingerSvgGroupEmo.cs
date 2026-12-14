@@ -11,4 +11,7 @@ public record HarbingerSvgGroupEmo(EmoElem[] Children, AttCommon CommonAttribute
     protected override string ElementName => "g";
 
     protected override Atv[] Attributes => [];
+    public static IReadOnlySet<EmcField> RelevantSnapshotFields = new HashSet<EmcField>();
+
+    public override IReadOnlySet<EmcField> SnapshotContextFields => RelevantSnapshotFields;
 }

@@ -6,6 +6,14 @@ namespace Harbinger.SVG.Export.Model.Builder;
 
 public interface IHarbingerSvgElementBuilder
 {
+    protected void DistributeContextCapture(Emc cont);
+
+    protected static void DistributeContext<TElem, TBuild>(Emc cont, IHarbingerSvgElementBuilder<TElem, TBuild> builder)
+        where TElem : EmoElem
+        where TBuild : IHarbingerSvgElementBuilder<TElem, TBuild>
+    {
+        builder.DistributeContextCapture(cont);
+    }
 
 }
 public interface IHarbingerSvgElementBuilder<TElem, TBuild> : IHarbingerSvgElementBuilder
@@ -14,5 +22,8 @@ public interface IHarbingerSvgElementBuilder<TElem, TBuild> : IHarbingerSvgEleme
 {
     TBuild WithAttributes(params IEnumerable<Att> attributes);
     TElem Build();
-    TBuild WithContext();
+
+    public IReadOnlySet<EmcField> SnapshotContextFields { get; }
+
+
 }

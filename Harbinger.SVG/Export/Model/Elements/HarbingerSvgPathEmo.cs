@@ -11,4 +11,8 @@ public record HarbingerSvgPathEmo(string CommandString, AttCommon CommonAttribut
     protected override string ElementName => "path";
 
     protected override Att[] Attributes => [Atts.PathCommand(CommandString)];
+
+    public override IReadOnlySet<EmcField> SnapshotContextFields => RelevantSnapshotFields;
+
+    public static IReadOnlySet<EmcField> RelevantSnapshotFields = EmcFields.DrawingFields;
 }

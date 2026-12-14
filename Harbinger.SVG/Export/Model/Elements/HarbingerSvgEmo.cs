@@ -37,4 +37,7 @@ public record HarbingerSvgEmo(
      ];
 
     protected override string ElementName => "svg";
+
+    public static IReadOnlySet<EmcField> RelevantSnapshotFields = EmcFields.AllFields;
+    public override IReadOnlySet<EmcField> SnapshotContextFields => RelevantSnapshotFields;
 }

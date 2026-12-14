@@ -1,0 +1,1 @@
+﻿global using JsUI = Harbinger.UI.HarbingerUIGlobals.JavsScript;

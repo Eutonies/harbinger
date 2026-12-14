@@ -33,6 +33,13 @@ public record HarbingerSvgTextPathEmo(
             _command.Map(_ => Atts.PathCommand(_))
         )
        .ToArray();
+
+    public override IReadOnlySet<EmcField> SnapshotContextFields => RelevantSnapshotFields; 
+    public static IReadOnlySet<EmcField> RelevantSnapshotFields = EmcFields.FontFields
+        .Concat(EmcFields.DrawingFields)
+        .ToHashSet();
+
+
 }
 
 public union HarbingerSvgTextPathPathEmo(IPcbStatEnd, EmoRef)

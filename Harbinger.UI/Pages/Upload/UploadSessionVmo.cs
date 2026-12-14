@@ -5,12 +5,18 @@ using Harbinger.UI.Persistence.Strip;
 
 namespace Harbinger.UI.Pages.Upload;
 
-public record UploadSessionVmo(
-    Func<Task> UiUpdateTask
+public partial record UploadSessionVmo(
+    Func<Task> UiUpdateTask,
+    IServiceScopeFactory ScopeFactory
     )
 {
     public Task UpdateUiAsync() => UiUpdateTask();
     public void UpdateUi() => _ = UiUpdateTask();
+
+    public async Task Init()
+    {
+        await InitAvailableFonts();
+    }
 
     private Option<string> _stripError = Option.None<string>();
     public Option<string> StripError => _stripError;

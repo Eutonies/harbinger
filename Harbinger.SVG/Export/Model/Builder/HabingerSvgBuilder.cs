@@ -17,6 +17,8 @@ public record HarbingerSvgBuilder(EmoVP ViewBox, string SvgId, Option<decimal> W
 {
     protected override EmbSvg Self => this;
 
+    public override IReadOnlySet<EmcField> SnapshotContextFields => EmoSvg.RelevantSnapshotFields;
+
     public static HarbingerSvgBuilder From(string svgId, EmoXY viewBoxUpperLeftCorner, decimal viewBoxWidth, decimal viewBoxHeight, decimal? svgWidth = null, decimal? svgHeight = null) => new HarbingerSvgBuilder(
         SvgId: svgId,
         ViewBox: EmoVP.Decimal(viewBoxUpperLeftCorner, viewBoxWidth, viewBoxHeight),
@@ -60,20 +62,25 @@ public record HarbingerSvgBuilder(EmoVP ViewBox, string SvgId, Option<decimal> W
         string text,
         EmoXY at,
         Func<EmbText, EmbText> builder
-        ) => WithText(new EmbText(text, at).Pipe(builder).WithContext().Build());
+        ) => WithText(new EmbText(text, at).Pipe(builder).Build());
 
     public EmbSvg WithText(EmoText text) => WithChildren(text);
 
-    public override EmbSvg WithContext() => Self;
 }
 
 public record HarbingerSvgTextBuilder(string Text, EmoXY StartPoint) : HarbingerSvgElementBuilderBase<EmoText, HarbingerSvgTextBuilder>
 {
     protected override EmbText Self => this;
-    public override EmoText Build() => new EmoText(Text: Text, StartPoint: StartPoint, CommonAttributes: CommonAttributes);
+    public override EmoText Build()
+    {
+        var returnee = new EmoText(Text: Text, StartPoint: StartPoint, CommonAttributes: CommonAttributes);
+        return returnee;
+    }
 
-    public override EmbText WithContext() => EmbContext.Current
-        .Pipe(cont => WithFont(fontOpt: cont.FontFamily, fontSizeOpt: cont.FontSize, fontColorOpt: cont.FontColor));
+
+
+    public override IReadOnlySet<EmcField> SnapshotContextFields => EmoText.RelevantSnapshotFields;
+
 
 }
 
@@ -83,11 +90,6 @@ public record HarbingerSvgTextPathBuilder(string Text, EmoTextPathPath Path) : H
     private EmoTextPathPath _currentPath = Path;
     protected override EmbTextPath Self => this;
     public override EmoTextPath Build() => new EmoTextPath(Text: Text, Path: _currentPath, CommonAttributes: CommonAttributes);
-
-    public override EmbTextPath WithContext() => EmbContext.Current
-        .Pipe(cont => WithStroke(cont.Stroke)
-                     .WithFont(fontOpt: cont.FontFamily, fontSizeOpt: cont.FontSize, fontColorOpt: cont.FontColor)
-        );
 
 
     public EmbTextPath WithPath(EmoRef reff)
@@ -101,6 +103,8 @@ public record HarbingerSvgTextPathBuilder(string Text, EmoTextPathPath Path) : H
         _currentPath = drawer(pathBuilder);
         return Self;
     }
+
+    public override IReadOnlySet<EmcField> SnapshotContextFields => EmoTextPath.RelevantSnapshotFields;
 
 }
 
@@ -135,10 +139,7 @@ public record HarbingerSvgPathBuilder(IEnumerable<PcbStat> InputBuilds, string M
         .Pipe(stat => drawer(stat))
         .Pipe(WithCommand);
 
-    public override EmbPath WithContext() => EmbContext.Current
-        .Pipe(cont => WithStroke(strokeOpt: cont.Stroke)
-                     .WithFill(fillOpt: cont.Fill)
-        );
+    public override IReadOnlySet<EmcField> SnapshotContextFields => EmoPath.RelevantSnapshotFields;
 
 }
 public record HarbingerSvgGroupBuilder(params IEnumerable<EmoElem> InputChildren) : HarbingerSvgElementBuilderBase<HarbingerSvgGroupEmo, HarbingerSvgGroupBuilder>
@@ -148,7 +149,7 @@ public record HarbingerSvgGroupBuilder(params IEnumerable<EmoElem> InputChildren
     protected override HarbingerSvgGroupBuilder Self => this;
     public override HarbingerSvgGroupEmo Build() => new HarbingerSvgGroupEmo(_children.ToArray(), CommonAttributes: CommonAttributes);
     public EmbGroup With(params IEnumerable<EmoElem> elements) => WithChildren(elements);
+    public override IReadOnlySet<EmcField> SnapshotContextFields => EmoGroup.RelevantSnapshotFields;
 
-    public override EmbGroup WithContext() => Self;
 
 }

@@ -12,8 +12,6 @@ public abstract record HarbingerSvgElementBaseEmo(AttCommon CommonAttributes, Em
     private static readonly object _idLock = new { };
     private static long _currentId = 0L;
 
-
-
     protected static long NextId()
     {
         lock (_idLock)
@@ -30,6 +28,30 @@ public abstract record HarbingerSvgElementBaseEmo(AttCommon CommonAttributes, Em
     public EmoRef Reference => _reference ??= new EmoRef(ElementId);
 
     protected virtual string ProduceElementId(long uniqueId) => $"harbinger-svg-{ElementName.ToLower()}-{uniqueId}";
+
+    protected abstract string ElementName { get; }
+    protected abstract IEnumerable<Att> Attributes { get; }
+
+    public abstract IReadOnlySet<EmcField> SnapshotContextFields { get; }
+
+    private IReadOnlyCollection<Atv> _contextAttributes = [];
+    private AttCommon _contextOverwrittenCommonAttributes = CommonAttributes;
+    public void AddContextAttributes(IEnumerable<Atv> attributes)
+    {
+        var (commons, notCommons) = attributes.Partition(_ => _.IsCommon());
+        foreach (var att in commons)
+            _contextOverwrittenCommonAttributes = _contextOverwrittenCommonAttributes.With(att);
+        if (notCommons.Empty())
+            return;
+        var namKeys = notCommons
+            .Select(_ => _.Name.KeyIt())
+            .ToHashSet();
+        _contextAttributes = _contextAttributes
+            .Where(_ => !namKeys.Contains(_.Name.KeyIt()))
+            .Concat(notCommons)
+            .ToReadOnly();
+    }
+
 
     protected virtual void FillInSvgText(MargSB stringBuilder)
     {
@@ -48,12 +70,10 @@ public abstract record HarbingerSvgElementBaseEmo(AttCommon CommonAttributes, Em
 
     protected static void FillerUp(MargSB sb, EmoElem elem) => elem.FillInSvgText(sb.NextLevel()); 
 
-    protected abstract string ElementName { get; }
 
     protected virtual string ElementStartTag => $"<{ElementName} {AttributeString}>";
     protected virtual string ElementEndTag => $"</{ElementName}>";
 
-    protected abstract IEnumerable<Att> Attributes { get; }
 
 
     private string? _attributeString;
@@ -62,15 +82,17 @@ public abstract record HarbingerSvgElementBaseEmo(AttCommon CommonAttributes, Em
         .MakeString(" ");
 
     private IReadOnlyCollection<Atv>? _valuedAttributes;
-    public IReadOnlyCollection<Atv> ValuedAttributes => _valuedAttributes ??= Attributes
-        .Pipe(elemsAtts => (
-            NamesDefined: elemsAtts.Select(_ => _.Name.ToLower()).ToHashSet(),
-            Valued: elemsAtts.WithValues()
-        )).Pipe(pa => (
-            ElemsAtts: pa.Valued,
-            Commons: CommonAttributes.ValuedAttributes
-                .WhereNot(att => pa.NamesDefined.Contains(att.Name.ToLower()))
-        )).Pipe(pa => pa.ElemsAtts.Concat(pa.Commons)).ToReadOnly();
+    public IReadOnlyCollection<Atv> ValuedAttributes => _valuedAttributes ??= _contextAttributes
+        .Pipe(atts => (ContextAtts: atts, NamKeys: atts.Select(_ => _.Name.KeyIt()).ToHashSet()))
+        .Pipe(pa => Attributes
+            .Pipe(elemsAtts => (
+                NamesDefined: elemsAtts.Select(_ => _.Name.ToLower()).ToHashSet(),
+                Valued: elemsAtts.WhereNot(_ => pa.NamKeys.Contains(_.Name.KeyIt())).WithValues().Concat(pa.ContextAtts).ToReadOnly())
+            )).Pipe(pa => (
+                ElemsAtts: pa.Valued,
+                Commons: _contextOverwrittenCommonAttributes.ValuedAttributes
+                    .WhereNot(att => pa.NamesDefined.Contains(att.Name.ToLower()))
+            )).Pipe(pa => pa.ElemsAtts.Concat(pa.Commons)).ToReadOnly();
 
 
 

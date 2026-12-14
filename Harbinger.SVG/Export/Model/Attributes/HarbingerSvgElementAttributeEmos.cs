@@ -52,11 +52,10 @@ public static class HarbingerSvgElementAttributeEmos
     public static AttString Id(Option<string> value) => String(Names.Id, value);
     public static AtvString Class(string cls) => String(Names.Class, cls);
     public static AttString Class(Option<string> value) => String(Names.Id, value);
-    public static AtvString Style(EcoSpec css) => String(Names.Style, css.StyleString);
-    public static AttString Style(Option<EcoSpec> cssOpt) => cssOpt
+    public static AtvStyle Style(EcoSpec css) => new AtvStyle(css);
+    public static AttStyle Style(Option<EcoSpec> cssOpt) => cssOpt
         .Where(_ => _.HasValues)
-        .Map(_ => _.StyleString)
-        .Pipe(val => String(Names.Style, val));
+        .Pipe(val => new AttStyle(val));
     public static AtvString Reference(EmoRef reff) => String(Names.Reference, reff.AttributeString);
     public static AttString Reference(string referenceId) => Reference(new EmoRef(referenceId).AttributeString);
     public static AttString Reference(EmoElem elem) => Reference(elem.Reference);
@@ -71,8 +70,8 @@ public static class HarbingerSvgElementAttributeEmos
     public static AttInt Height(Option<decimal> height) => Int(Names.Height, height.MapVal(_ => _.ToLong()));
     public static AttInt Height(Option<int> height) => Int(Names.Height, height.MapVal(_ => (long)_));
     public static AtvDec X(EmoXY xy) => Dec(Names.X, xy.X);
-    public static AtvDec Y(EmoXY xy) => Dec(Names.Y, xy.X);
-    public static AtvString ViewBox(EmoVP vp) => String(Names.ViewBox, $"{vp.MinX} {vp.MinY} {vp.MaxX} {vp.MaxX}");
+    public static AtvDec Y(EmoXY xy) => Dec(Names.Y, xy.Y);
+    public static AtvString ViewBox(EmoVP vp) => String(Names.ViewBox, $"{vp.MinX} {vp.MinY} {vp.MaxX} {vp.MaxY}");
 
     // Type specifics
     public static AtvString PathCommand(string command) => String(Names.PathCommand, command);
@@ -83,36 +82,14 @@ public static class HarbingerSvgElementAttributeEmos
 }
 
 
-public record HarbingerSvgElementCoreAttributesEmo(
-    AttBool Autofocus,
-    AttString Class,
-    AttString Id,
-    AttString Language,
-    AttStyle Style,
-    AttInt Tabindex
-    ) : IEnumerable<Att>
-{
-    private readonly IReadOnlyCollection<Att> _allAttributes = new List<Att> {
-        Autofocus,
-        Class,
-        Id,
-        Language,
-        Style,
-        Tabindex
-    }.Where(_ => _.ValueStringOpt.Any())
-     .ToReadOnly();
-
-    public IEnumerator<Att> GetEnumerator() => _allAttributes.GetEnumerator();
-
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-
-}
-
-
 public static class HarbingerSvgElementAttributeEmoExtensions
 {
     public static IReadOnlyCollection<Atv> WithValues(this IEnumerable<Att> atts) => atts
         .Select(att => att.Transpose())
         .WhereNotNone();
+
+    public static bool IsCommon(this Att attr) => attr.Name.KeyIt()
+        .Pipe(AttCommon.IsCommonAttributeName);
+
 
 }
