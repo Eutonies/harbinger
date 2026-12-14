@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+
   <ItemGroup>
     <ProjectReference Include="..\Harbinger.Domain\Harbinger.Domain.csproj" />
     <Compile Include="..\Harbinger.Domain\_GlobalUsings.Harbinger.cs"></Compile>

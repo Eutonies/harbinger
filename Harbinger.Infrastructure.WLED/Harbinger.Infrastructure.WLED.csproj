@@ -7,6 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+
+  <ItemGroup>
     <ProjectReference Include="..\Harbinger.Domain\Harbinger.Domain.csproj" />
   </ItemGroup>
 
@@ -15,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.1" />
     <PackageReference Include="Microsoft.Kiota.Bundle" Version="2.2.0" />
   </ItemGroup>
 
