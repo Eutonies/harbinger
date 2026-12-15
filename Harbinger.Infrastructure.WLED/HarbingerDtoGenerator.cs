@@ -16,14 +16,14 @@ public static partial class HarbingerDtoGenerator
 
     public static void GenerateDtos()
     {
-        LEDsString.GenerateAndWrite("HarbingerLEDInfoDto", "Info about the LED setup");
-        WifiString.GenerateAndWrite("HarbingerWifiDto", "Info about current signal strength");
-        LilFileSysString.GenerateAndWrite("HarbingerLilFileSystemDto", "Info about the embedded LittleFS filesystem");
+        //LEDsString.GenerateAndWrite("HarbingerLEDInfoDto", "Info about the LED setup");
+        //WifiString.GenerateAndWrite("HarbingerWifiDto", "Info about current signal strength");
+        //LilFileSysString.GenerateAndWrite("HarbingerLilFileSystemDto", "Info about the embedded LittleFS filesystem");
         //InfoString.GenerateAndWrite("HarbingerInfoDto", "General information about the device");
         SegmentString.GenerateAndWrite("HarbingerSegmentDto", "Segment information");
-        NightlightString.GenerateAndWrite("HarbingerNightlightDto", "Nightlife information");
-        UDPNString.GenerateAndWrite("HarbingerUDPNDto", "State and enablement of UPD broadcast feature");
-        StateString.GenerateAndWrite("HarbingerStateDto", "The current state of the light");
+        //NightlightString.GenerateAndWrite("HarbingerNightlightDto", "Nightlife information");
+        //UDPNString.GenerateAndWrite("HarbingerUDPNDto", "State and enablement of UPD broadcast feature");
+        //StateString.GenerateAndWrite("HarbingerStateDto", "The current state of the light");
     }
 
 
