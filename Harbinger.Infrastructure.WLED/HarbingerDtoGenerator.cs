@@ -2,30 +2,37 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.Json.Serialization;
 
 using Harbinger.Domain.Util;
 
 namespace Harbinger.Infrastructure.WLED;
 
+
 public static partial class HarbingerDtoGenerator
 {
     private const string Space = "        ";
-    private const string OutputFolder = "c:/git/harbinger/Harbinger.Infrastructure.WLED/Model/";
+    private const string OutputFolder = "c:/git/harbinger/Harbinger.Infrastructure.WLED/Model/Generated/";
 
     public static void GenerateDtos()
     {
-        InfoString.GenerateAndWrite("HarbingerInfoDto");
-        SegmentString.GenerateAndWrite("HarbingerSegmentDto");
-        StateString.GenerateAndWrite("HarbingerStateDto");
+        LEDsString.GenerateAndWrite("HarbingerLEDInfoDto", "Info about the LED setup");
+        WifiString.GenerateAndWrite("HarbingerWifiDto", "Info about current signal strength");
+        LilFileSysString.GenerateAndWrite("HarbingerLilFileSystemDto", "Info about the embedded LittleFS filesystem");
+        //InfoString.GenerateAndWrite("HarbingerInfoDto", "General information about the device");
+        SegmentString.GenerateAndWrite("HarbingerSegmentDto", "Segment information");
+        NightlightString.GenerateAndWrite("HarbingerNightlightDto", "Nightlife information");
+        UDPNString.GenerateAndWrite("HarbingerUDPNDto", "State and enablement of UPD broadcast feature");
+        StateString.GenerateAndWrite("HarbingerStateDto", "The current state of the light");
     }
 
 
-    private static void GenerateAndWrite(this string inputString, string className)
+    private static void GenerateAndWrite(this string inputString, string className, string description)
     {
         var outputFileName = $"{OutputFolder}{className}.g.cs";
         if (File.Exists(outputFileName))
             File.Delete(outputFileName);
-        var content = GenerateContentString(InfoString, className: className);
+        var content = GenerateContentString(inputString, className: className, description);
         if (content.Length < 10)
             return;
         File.WriteAllText(outputFileName, content);
@@ -33,9 +40,9 @@ public static partial class HarbingerDtoGenerator
 
 
 
-    private static string GenerateContentString(this string inputString, string className)
+    private static string GenerateContentString(this string inputString, string className, string description)
     {
-        var splitLines = InfoString
+        var splitLines = inputString
             .Split("\n")
             .Select(_ => _.Replace("\n", ""))
             .Select(_ => _.Trim())
@@ -47,12 +54,19 @@ public static partial class HarbingerDtoGenerator
 
 
         var sb = new StringBuilder();
+        sb.AppendLine("using System.Text.Json.Serialization;\n");
+        sb.AppendLine("namespace Harbinger.Infrastructure.WLED.Model;");
+        sb.AppendLine($@"
+/// <summary>
+/// {description}
+/// </summary>");
         sb.AppendLine($"internal partial class {className}");
         sb.AppendLine($"{{\n");
 
         foreach (var prop in lexLines)
         {
             sb.AppendLine(prop.Comment);
+            sb.AppendLine($"{Space}[JsonPropertyName(\"{prop.Name}\")]");
             sb.AppendLine($"{Space}public {prop.TypeName} {prop.Name} {{ get; set; }}\n");
         }
 
@@ -131,6 +145,7 @@ public static partial class HarbingerDtoGenerator
         /// <summary>
         /// 
         /// </summary>
+        [JsonPropertyName("")]
         public int MyProperty { get; set; }
 
 

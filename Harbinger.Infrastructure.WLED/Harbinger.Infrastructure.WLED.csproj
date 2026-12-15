@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <Folder Include="apispec\" />
+    <Folder Include="Model\Generated\" />
   </ItemGroup>
 
   <ItemGroup>

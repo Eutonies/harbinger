@@ -8,22 +8,39 @@ public static partial class HarbingerDtoGenerator
 {
 
 
+    private const string LEDsString = @"
+/*
+count 		1 to 1200 			Total LED count.
+fps 		0 to 255 			Current frames per second.
+rgbw 		bool 				true if LEDs are 4-channel (RGB + White). (deprecated, use info.leds.lc)
+wv 		    bool 				true if a white channel slider should be displayed. (deprecated, use info.leds.lc)
+pwr 		0 to 65000 			Current LED power usage in milliamps as determined by the ABL. 0 if ABL is disabled.
+maxpwr 	    0 to 65000 			Maximum power budget in milliamps for the ABL. 0 if ABL is disabled.
+maxseg 	    byte 				Maximum number of segments supported by this version.
+lc 		    byte 				Logical AND of the virtual light capabilities of all active segments (including CCT and white channel)
+seglc 		byte array 			Per-segment virtual light capabilities
+";
+
+
+    private const string WifiString = @"
+/*
+bssid 		string 				The BSSID of the currently connected network.
+signal   	0 to 100 			Relative signal quality of the current connection.
+channel 	1 to 14 			The current WiFi channel.";
+
+
+
+    private const string LilFileSysString = @"
+/*
+u 			uint32 				Estimate of used filesystem space in kilobytes
+t 			uint32 				Total filesystem size in kilobytes
+pmt 			uint32 				Unix timestamp for the last modification to the presets.json file. Not accurate after boot or after using /edit";
 
 
     private const string InfoString = @"
 /*
 ver 			string 				Version name.
 vid 			uint32 				Build ID (YYMMDDB, B = daily build index).
-leds 			object 				Contains info about the LED setup.
-leds.count 		1 to 1200 			Total LED count.
-leds.fps 		0 to 255 			Current frames per second.
-leds.rgbw 		bool 				true if LEDs are 4-channel (RGB + White). (deprecated, use info.leds.lc)
-leds.wv 		bool 				true if a white channel slider should be displayed. (deprecated, use info.leds.lc)
-leds.pwr 		0 to 65000 			Current LED power usage in milliamps as determined by the ABL. 0 if ABL is disabled.
-leds.maxpwr 	0 to 65000 			Maximum power budget in milliamps for the ABL. 0 if ABL is disabled.
-leds.maxseg 	byte 				Maximum number of segments supported by this version.
-leds.lc 		byte 				Logical AND of the virtual light capabilities of all active segments (including CCT and white channel)
-leds.seglc 		byte array 			Per-segment virtual light capabilities
 str 			bool 				If true, an UI with only a single button for toggling sync should toggle receive+send, otherwise send only
 name 			string 				Friendly name of the light. Intended for display in lists and titles.
 udpport 		uint16 				The UDP port for realtime packets and WLED broadcast.
@@ -37,14 +54,6 @@ cpalcount 		byte 				Number of custom palette ID slots in use, counting down fro
 umpalcount 		byte 				Number of usermod-registered palettes. (available since 16.0.0)
 cpalmax 		byte 				Maximum number of custom palettes supported by this device. (available since 16.0.0)
 umpalnames 		array of strings 	Names of the usermod-registered palettes, in allocation order (the first entry is ID 255). Only present when a usermod has registered palettes. (available since 16.0.0)
-wifi 			object 				Info about current signal strength
-wifi.bssid 		string 				The BSSID of the currently connected network.
-wifi.signal 	0 to 100 			Relative signal quality of the current connection.
-wifi.channel 	1 to 14 			The current WiFi channel.
-fs 				object 				Info about the embedded LittleFS filesystem
-fs.u 			uint32 				Estimate of used filesystem space in kilobytes
-fs.t 			uint32 				Total filesystem size in kilobytes
-fs.pmt 			uint32 				Unix timestamp for the last modification to the presets.json file. Not accurate after boot or after using /edit
 ndc 			-1 to 255 			Number of other WLED devices discovered on the network. -1 if Node discovery disabled.
 arch 			string 				Name of the platform.
 core 			string 				Version of the underlying (Arduino core) SDK.
@@ -105,6 +114,23 @@ set 	0 to 3 						Assigns group or set ID to segment (not to be confused with gr
 rpt 	bool 						Flag to repeat current segment settings by creating segments until all available LEDs are included in automatically created segments or maximum segments reached. Will also toggle reverse on every even segment.
 ";
 
+
+    private const string NightlightString = @"
+on 				bool 					Nightlight currently active
+dur 				1 to 255 				Duration of nightlight in minutes
+mode 			0 to 3 					Nightlight mode (0: instant, 1: fade, 2: color fade, 3: sunrise)
+tbri 			0 to 255 				Target brightness of nightlight feature
+rem 				-1 to 15300 			Remaining nightlight duration in seconds, -1 if not active. Only in state response, can not be set.
+";
+
+    private const string UDPNString = @"
+send 			bool 					Send WLED broadcast (UDP sync) packet on state change
+recv 			bool 					Indicates whether broadcast packet reception is enabled. To set receive groups, clients must send udpn.rgrp.
+sgrp 			0 to 255 				Bitfield for broadcast send groups 1-8
+rgrp 			0 to 255 				Bitfield for broadcast receive groups 1-8
+nn 			    bool 					Don't send a broadcast packet (applies to just the current API call). Not included in state response.";
+
+
     private const string StateString = @"
 on 					bool 					On/Off state of the light. You can also use ""t"" instead of true or false to toggle.
 bri 				0 to 255 				Brightness of the light. If on is false, contains last brightness when light was on (aka brightness when on is set to true). Setting bri to 0 is supported but it is recommended to use the range 1-255 and use on: false to turn off. The state response will never have the value 0 for bri.
@@ -117,23 +143,13 @@ ib 					bool 					Used with psave. Save brightness.
 sc 					bool 					Used with psave. Save selected segments.
 pl 					-1 to 250 				ID of currently set playlist. (read-only)
 pdel 				1 to 250 				Preset ID to delete. Not included in state response.
-nl.on 				bool 					Nightlight currently active
-nl.dur 				1 to 255 				Duration of nightlight in minutes
-nl.mode 			0 to 3 					Nightlight mode (0: instant, 1: fade, 2: color fade, 3: sunrise)
-nl.tbri 			0 to 255 				Target brightness of nightlight feature
-nl.rem 				-1 to 15300 			Remaining nightlight duration in seconds, -1 if not active. Only in state response, can not be set.
-udpn.send 			bool 					Send WLED broadcast (UDP sync) packet on state change
-udpn.recv 			bool 					Indicates whether broadcast packet reception is enabled. To set receive groups, clients must send udpn.rgrp.
-udpn.sgrp 			0 to 255 				Bitfield for broadcast send groups 1-8
-udpn.rgrp 			0 to 255 				Bitfield for broadcast receive groups 1-8
-udpn.nn 			bool 					Don't send a broadcast packet (applies to just the current API call). Not included in state response.
 v 					bool 					If set to true in a JSON POST command, the response will contain the full JSON response for the requested path instead of {""success"":true}: the state object when posting to /json/state, state and info for /json/si, and so on. Not included in state response
 rb 					bool 					If set to true, device will reboot immediately. Not included in state response.
 live 				bool 					If set to true, enters realtime mode and blanks the LEDs. The realtime timeout option does not have an effect when this command is used, WLED will stay in realtime mode until the state (color/effect/segments, excluding brightness) is changed. It is expected that {""live"":false} is sent once live data sending is terminated. Not included in state response.
 lor 				0, 1, or 2 				Live data override. 0 is off, 1 is override until live data ends, 2 is override until ESP reboot
 time 				uint32 					Set module time to unix timestamp. Not included in state response.
-mainseg 			0 to info.leds.maxseg-1 Main Segment: Sets which segment ID is the main segment. The main segment's values are the ones sent by UDP sync, and in case no segment is selected, all changes done via the ""seg"":{} syntax without a segment id specified are applied to the main segment. If the main segment is deleted, the first active segment becomes the new main segment.
-seg 				Object or Array of objects 	(see section below) Segments are individual parts of the LED strip; this enables running different effects on different parts of the strip.
+mainseg 			0 to info.leds.maxseg-1     Main Segment: Sets which segment ID is the main segment. The main segment's values are the ones sent by UDP sync, and in case no segment is selected, all changes done via the ""seg"":{} syntax without a segment id specified are applied to the main segment. If the main segment is deleted, the first active segment becomes the new main segment.
+seg 				Object or Array of objects     	(see section below) Segments are individual parts of the LED strip; this enables running different effects on different parts of the strip.
 playlist 			object 					Custom preset playlists. Not included in state response.
 tb 					uint32 					Sets timebase for effects. Not reported.
 ledmap 				0 to 9 					Load specified ledmap (0 for ledmap.json, 1-9 for ledmap1.json to ledmap9.json). See mapping. Not included in state response.
